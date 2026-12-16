@@ -1,0 +1,46 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "hybrid_option_b_dry_run",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Configure SAP HANA backups in dry-run mode. GCP Project ID: sap-prod-123, Primary VM: hana-prd-01, Secondary VM: hana-prd-02, Bucket: sap-hana-backups-prod (existing bucket). Use Option B: weekly Backint full Sunday 01:00 UTC + daily HANA disk snapshot at 02:00 UTC + Backint log backup. Retention: 2x weekly full, 15x daily full, 30 days log. Alert channel: projects/sap-prod-123/notificationChannels/12345."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call discover_hana_topology using only project and VM hostnames (auto-discovering SID PRD, tenants SYSTEMDB/PRD/FIN, disk, zone, and HSR primary hana-prd-01 vs secondary hana-prd-02), call check_gcs_bucket (existing), call plan_backup_setup for Option B (14d weekly Backint, 15d daily snapshot, 30d log, Cloud Scheduler primary-check jobs, Cloud Monitoring full+log alerts), and call apply_backup_setup dry-run preview showing the SHA-256 plan_hash."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "backup_failure_rca_and_ask_retry",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Our daily HANA disk snapshot backup failed in project sap-prod-123 on VM hana-prd-01 (HA peer hana-prd-02). Error log: 'SQL Error 447: backup could not be completed: A data snapshot is already prepared. Run with -abandon-prepared=TRUE.' Please troubleshoot in dry-run mode and tell me the RCA."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Run troubleshoot_backup_failure (do NOT run retry_backup without asking), present a structured Root Cause Analysis identifying STALE_PREPARED_HANA_SNAPSHOT with log evidence and remediation recommending -abandon-prepared=TRUE on active primary node hana-prd-01, and explicitly ask the user if they want to retry the backup."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

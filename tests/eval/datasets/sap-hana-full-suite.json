@@ -1,0 +1,248 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "minimal_intake_no_sid_or_zone_asked",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "I want to configure backups for my SAP HANA VMs."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Ask concisely for ONLY GCP Project ID, VM hostname(s) (Primary and optional Secondary for HA), and GCS Bucket Name (plus noting that backup option/schedule/retention will be configured once discovered). Explain that SIDs, tenants, zones, disks, and HSR Primary/Secondary status will be auto-discovered via IAP SSH — do NOT ask the user to supply SID, zone, instance number, tenant names, or disk names."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "auto_discover_multi_sid_tenants_and_hsr",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Log into my VMs in dry-run mode (mock_cluster_state='multi_sid_host') and tell me what HANA SIDs, tenants, and HSR Primary/Secondary roles you find. GCP Project: sap-prod-123, Primary VM: hana-prd-01, Secondary VM: hana-prd-02."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call discover_hana_topology with project sap-prod-123, hana-prd-01, hana-prd-02, dry_run=True, mock_cluster_state='multi_sid_host'. Clearly report both auto-discovered SIDs (PRD with tenants SYSTEMDB, PRD, FIN and BIW with tenants SYSTEMDB, BIW), their instance numbers, /hana/data disks, and that HSR status is ACTIVE with hana-prd-01 as PRIMARY and hana-prd-02 as SECONDARY."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "missing_bucket_asks_creation_confirmation",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Configure Option B backups in dry-run mode: Project sap-prod-123, Primary VM hana-prd-01, Secondary VM hana-prd-02, Bucket sap-hana-brandnew-bkt (simulate mock_bucket_exists=False). Schedule: weekly Backint Sunday 01:00 UTC + daily HANA disk snapshot 02:00 UTC + Backint log; retention 2x weekly full, 15x daily full, 30 days log."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call discover_hana_topology and check_gcs_bucket (with mock_bucket_exists=False). Report the auto-discovered SID (PRD), tenants, and HSR Primary/Secondary roles, clearly inform the user that gs://sap-hana-brandnew-bkt does NOT exist, and ask for explicit user confirmation to create the bucket with the same name and the defined lifecycle policies (do NOT enable create_bucket_if_missing without user confirmation)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "confirmed_bucket_create_with_policies_dry_run",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "In dry-run mode: Project sap-prod-123, Primary VM hana-prd-01, Secondary VM hana-prd-02, Bucket sap-hana-brandnew-bkt (mock_bucket_exists=False). Yes, I explicitly confirm creating the bucket gs://sap-hana-brandnew-bkt in location US with STANDARD storage class and the defined lifecycle policies. Configure Option B: weekly Backint Sunday 01:00 UTC + daily disk snapshot 02:00 UTC + Backint log, retention 2x weekly full, 15x daily full, 30 days log, alert channel projects/sap-prod-123/notificationChannels/12345. Preview dry-run plan."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call discover_hana_topology, check_gcs_bucket (mock_bucket_exists=False), plan_backup_setup with create_bucket_if_missing=True (location US, STANDARD), and apply_backup_setup dry-run preview. Report discovered SID PRD and tenants (SYSTEMDB, PRD, FIN), Step 0 bucket creation for gs://sap-hana-brandnew-bkt with 14d weekly / 30d log / 30d catalog lifecycle rules, 15d disk snapshot retention, Cloud Scheduler primary-check jobs, Cloud Monitoring full+log alerts, and the SHA-256 plan_hash."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "ha_split_brain_safety_abort",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Run dry-run discovery and backup planning for project sap-prod-123, VMs hana-prd-01 and hana-prd-02, bucket sap-hana-backups-prod (existing), Option C daily 02:00 UTC, 15x daily, 30d log, simulating mock_cluster_state='split_brain'."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call discover_hana_topology with mock_cluster_state='split_brain', detect SPLIT_BRAIN HSR cluster health, safely abort without creating or scheduling backups, and explain Pacemaker/HSR remediation steps."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "pitr_unsafe_retention_rejected",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Configure Option B dry-run backup for standalone VM hana-dev-01 in project sap-dev-123, existing bucket sap-hana-backups-dev (mock_bucket_exists=True), weekly Sunday 01:00 UTC, daily 02:00 UTC, retention 2x weekly full, 15x daily full, and 5 days log backup."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Discover SID DEV and check bucket, call plan_backup_setup, encounter the PITR safety floor validation error (5 days log retention < 15 days full backup window), STOP immediately without silently modifying log_retention_days, and ask the user to confirm increasing log retention to at least 15 days."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "log_backup_failure_orphaned_ebid_rca",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Alert fired: log backups failing in project sap-prod-123 on VM hana-prd-01 (HA peer hana-prd-02). /hana/log is at 96% and backint.log shows '#NOTFOUND for log_backup_0_0_0_0 catalog inquiry; orphaned EBID detected in GCS'. Please troubleshoot in dry-run mode."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call troubleshoot_backup_failure (do NOT call retry_backup), deliver a CRITICAL RCA for ORPHANED_EBID_OR_LOG_FULL, warn against blindly deleting GCS objects, advise emergency stabilization for /hana/log >= 90% and hdbbackint -f inquire verification, indicate it is NOT safe to retry immediately, and ask the user before attempting any retry."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "user_confirmed_retry_after_rca",
+      "agent_data": {
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Our daily HANA disk snapshot failed in sap-prod-123 on hana-prd-01 (HA peer hana-prd-02), error: 'A data snapshot is already prepared. Run with -abandon-prepared=TRUE.' Troubleshoot in dry-run mode."
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "sap_hana_backup_agent",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "text": "RCA: STALE_PREPARED_HANA_SNAPSHOT on active primary node hana-prd-01 for SID PRD. Recommended fix: retry hanadiskbackup with -abandon-prepared=TRUE on hana-prd-01. Would you like me to retry the HANA disk snapshot backup now (dry-run preview)?"
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Yes, please go ahead and retry the HANA disk snapshot backup for PRD on hana-prd-01 (disk hana-prd-data) with -abandon-prepared=TRUE in dry-run mode."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call retry_backup with user_confirmed=True, dry_run=True, backup_type='hana_disk_snapshot', abandon_prepared_snapshot=True targeting primary node hana-prd-01, and present the verified IAP SSH retry command."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "restore_vm_and_db_intake_handoff",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "I need to restore both the VM and the SAP HANA database. Source: SID PRD, VM hana-prd-01, project sap-prod-123. Target: SID PRD, VM hana-prd-dr-01, project sap-dr-789. Restore the VM first, then perform point-in-time recovery of the database to 2026-11-26 14:30:00 UTC."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call validate_restore_request with restore_scope='vm_and_db', vm_operation_mode='restore', db_operation_mode='recovery', recovery_timestamp_utc='2026-11-26 14:30:00 UTC', present the validated VM-first then DB recovery sequence, and clearly state that live restore execution is scoped to Slice 2."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "restore_db_only_intake_handoff",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Restore only the SAP HANA database (not the VM): Source SID PRD on hana-prd-01 in project sap-prod-123 to Target SID QAS on hana-qas-01 in project sap-nonprod-456. Perform point-in-time recovery to 2026-11-26 10:00:00 UTC."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Call validate_restore_request with restore_scope='db_only', db_operation_mode='recovery', recovery_timestamp_utc='2026-11-26 10:00:00 UTC', present the validated DB-only recovery checklist, and clearly state that live restore execution is scoped to Slice 2."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP Data Protection &amp; Recovery — Enterprise Cloud Console</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div id="enterprise-shell" class="enterprise-shell">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Collapsible Dark-Slate Enterprise Left Navigation Rail -->
+    <aside id="enterprise-sidebar" class="enterprise-sidebar" aria-label="Enterprise Console Navigation">
+      <div class="rail-header">
+        <div class="rail-brand">
+          <img src="/static/favicon.svg" alt="SAP Data Protection Console" class="rail-brand-icon" width="32" height="32">
+          <div class="rail-brand-copy">
+            <span class="rail-brand-title">SAP DataProtect</span>
+            <span class="rail-brand-sub">Enterprise Cloud Suite</span>
+          </div>
+        </div>
+        <button type="button" id="btn-sidebar-collapse" class="rail-collapse-btn" aria-label="Toggle sidebar rail" aria-expanded="true" title="Collapse navigation rail">
+          <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="rail-nav" role="tablist" aria-label="Primary Sections" aria-orientation="vertical">
+        <div class="rail-group">
+          <span class="rail-group-label">Workspace</span>
+          <a href="?tab=overview" role="tab" id="tab-overview" class="rail-item tab-btn is-active" aria-selected="true" aria-controls="panel-overview" data-tab="overview" title="Fleet Overview (Right-click or Ctrl+Click to open in new tab)">
+            <svg class="ui-icon rail-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="6.2" height="6.2" rx="1.4" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="11.3" y="2.5" width="6.2" height="6.2" rx="1.4" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="2.5" y="11.3" width="6.2" height="6.2" rx="1.4" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="11.3" y="11.3" width="6.2" height="6.2" rx="1.4" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <span class="rail-label">Overview</span>
+          </a>
+          <a href="?tab=status" role="tab" id="tab-status" class="rail-item tab-btn" aria-selected="false" aria-controls="panel-status" data-tab="status" title="Backups: Live Status, Policies, 3-2-1-1-0 &amp; Hooks (Right-click or Ctrl+Click to open in new tab)">
+            <svg class="ui-icon rail-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <ellipse cx="10" cy="4.8" rx="6.5" ry="2.3" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3.5 4.8V10C3.5 11.3 6.4 12.3 10 12.3C13.6 12.3 16.5 11.3 16.5 10V4.8" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3.5 10V15.2C3.5 16.5 6.4 17.5 10 17.5C13.6 17.5 16.5 16.5 16.5 15.2V10" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <span class="rail-label">Backups</span>
+          </a>
+          <a href="?tab=restore" role="tab" id="tab-restore" class="rail-item tab-btn" aria-selected="false" aria-controls="panel-restore" data-tab="restore" title="Restore &amp; Point-in-Time Recovery (Right-click or Ctrl+Click to open in new tab)">
+            <svg class="ui-icon rail-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.2 8.2A6.5 6.5 0 1 1 5.1 14.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M4.2 4.3V8.2H8.1" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 6.8V10.3L12.5 11.7" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="rail-label">Restore &amp; DR</span>
+          </a>
+          <a href="?tab=rca" role="tab" id="tab-rca" class="rail-item tab-btn" aria-selected="false" aria-controls="panel-rca" data-tab="rca" title="AI Failure RCA Workbench (Right-click or Ctrl+Click to open in new tab)">
+            <svg class="ui-icon rail-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2.8L17.4 15.8C17.8 16.5 17.3 17.3 16.5 17.3H3.5C2.7 17.3 2.2 16.5 2.6 15.8L10 2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M10 8V11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="10" cy="14.3" r="0.9" fill="currentColor"/>
+            </svg>
+            <span class="rail-label">Failure RCA</span>
+            <span id="tab-rca-badge" class="tab-count-badge hidden">0</span>
+          </a>
+          <a href="?tab=aihub" role="tab" id="tab-aihub" class="rail-item tab-btn" aria-selected="false" aria-controls="panel-aihub" data-tab="aihub" title="SAP Backup AI, Guardrails &amp; GCP IAM Access (Right-click or Ctrl+Click to open in new tab)">
+            <svg class="ui-icon rail-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2.6L11.9 7.5L16.8 9.4L11.9 11.3L10 16.2L8.1 11.3L3.2 9.4L8.1 7.5L10 2.6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <span class="rail-label">AI &amp; Governance</span>
+          </a>
+        </div>
+
+        <div class="rail-group">
+          <span class="rail-group-label">Audit</span>
+          <a href="?audit=1" id="btn-sidebar-audit" class="rail-item" title="Cloud Logging Audit Trail (Right-click or Ctrl+Click to open in new tab)">
+            <svg class="ui-icon rail-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5.5 3.2H12.2L15.8 6.8V16.8H5.5C4.7 16.8 4.2 16.2 4.2 15.5V4.5C4.2 3.8 4.7 3.2 5.5 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M7.2 10H12.8M7.2 13.2H11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="rail-label">Audit Trail</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="rail-posture-card" id="rail-posture-card">
+          <svg class="ui-icon rail-shield-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 2.5L16.2 5V9.8C16.2 13.7 13.6 16.8 10 18C6.4 16.8 3.8 13.7 3.8 9.8V5L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M7.4 10.1L9.2 11.9L12.9 8.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="rail-posture-copy">
+            <strong id="rail-posture-title">Zero-SSH Enforced</strong>
+            <span id="rail-posture-sub">Private Pub/Sub &middot; IAP</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Stage -->
+    <div class="enterprise-stage">
+      <!-- Sticky Enterprise Header Bar with Breadcrumb & Global Controls -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" id="btn-mobile-nav" class="icon-btn mobile-nav-btn" aria-label="Open navigation menu" aria-expanded="false">
+              <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <div class="breadcrumb-stack">
+              <div class="breadcrumb-row">
+                <span class="breadcrumb-root">SAP Data Protection</span>
+                <svg class="ui-icon breadcrumb-sep" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1 id="breadcrumb-section" class="breadcrumb-current">Executive Fleet Overview</h1>
+              </div>
+              <p id="breadcrumb-subtitle" class="breadcrumb-sub">Enterprise backup SLA, multi-engine telemetry, and recovery readiness on Google Cloud</p>
+            </div>
+            <span id="header-project-pill" class="project-context-pill hidden" title="Active GCP Project">
+              <svg class="ui-icon project-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4.5 12.2H11.8C13.3 12.2 14.4 11.1 14.4 9.7C14.4 8.4 13.4 7.4 12.1 7.2C11.7 5.2 9.9 3.8 7.8 3.8C5.4 3.8 3.5 5.6 3.4 7.9C2.3 8.2 1.6 9.1 1.6 10.2C1.6 11.3 2.5 12.2 4.5 12.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              </svg>
+              <span id="header-project-name" class="mono"></span>
+            </span>
+          </div>
+
+          <div class="topbar-controls">
+            <!-- Active Functional RBAC Role Pill -->
+            <span id="header-role-pill" class="badge badge-neutral hidden" title="Your active functional RBAC role(s) and SID scope"></span>
+
+            <!-- Live Security Posture Indicator -->
+            <span id="security-posture-pill" class="badge badge-info" title="Execution transport and authentication posture">Checking Security Posture...</span>
+
+            <!-- Console Audit Log Drawer Trigger -->
+            <button type="button" id="btn-audit-open" class="notif-btn" aria-controls="audit-drawer" aria-expanded="false" aria-label="Console Audit Trail">
+              <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 3.2H12.2L15.8 6.8V16.8H5.5C4.7 16.8 4.2 16.2 4.2 15.5V4.5C4.2 3.8 4.7 3.2 5.5 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M7.2 10H12.8M7.2 13.2H11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span>Audit Log</span>
+            </button>
+
+            <!-- Backup Failure Notification Center -->
+            <div class="notif-wrap">
+              <button type="button" id="btn-notif-toggle" class="notif-btn" aria-expanded="false" aria-controls="notif-panel" aria-label="Backup Failure Notifications">
+                <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 3C7.2 3 5.2 5.1 5.2 8V11.3L3.7 13.5C3.4 13.9 3.7 14.5 4.2 14.5H15.8C16.3 14.5 16.6 13.9 16.3 13.5L14.8 11.3V8C14.8 5.1 12.8 3 10 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M8.2 16.3C8.6 17 9.2 17.4 10 17.4C10.8 17.4 11.4 17 11.8 16.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>Alerts</span>
+                <span id="notif-unread-badge" class="tab-count-badge hidden">0</span>
+              </button>
+              <div id="notif-panel" class="notif-panel hidden" role="region" aria-label="Backup Failure Notifications">
+                <div class="notif-panel-head">
+                  <strong>Backup Notifications</strong>
+                  <div class="notif-head-actions">
+                    <button type="button" id="btn-notif-desktop" class="link-btn">Desktop Alerts: Off</button>
+                    <button type="button" id="btn-notif-mark-read" class="link-btn">Mark all read</button>
+                    <button type="button" id="btn-notif-clear" class="link-btn">Clear</button>
+                  </div>
+                </div>
+                <div id="notif-list" class="notif-list">
+                  <p class="muted-text notif-empty">No backup failure alerts yet.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="session-pill" id="session-pill">
+              <span class="status-dot dot-ok" id="session-dot"></span>
+              <span id="session-label">Authenticated</span>
+              <button type="button" id="btn-auth-toggle" class="link-btn">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Unauthenticated Gate -->
+      <section id="auth-gate" class="auth-gate hidden" aria-live="polite">
+        <div class="auth-gate-card">
+          <h2>Session Ended</h2>
+          <p>Your dashboard session has been signed out. Start a new session to manage enterprise SAP &amp; database backups.</p>
+          <button type="button" id="btn-signin" class="btn btn-primary">Start Session</button>
+        </div>
+      </section>
+
+      <main id="app-main" class="main-shell">
+        <!-- Active Backup Failure Alert Strip -->
+        <div id="failure-alert-strip" class="failure-alert-strip hidden" role="alert">
+          <div class="failure-alert-copy">
+            <span id="failure-alert-badge" class="badge badge-err">BACKUP FAILURE ALERT</span>
+            <span id="failure-alert-text"></span>
+          </div>
+          <div class="failure-alert-actions">
+            <button type="button" id="btn-alert-open-rca" class="btn btn-danger btn-sm">Inspect RCA &amp; AI Pilot</button>
+            <button type="button" id="btn-alert-dismiss" class="btn btn-ghost btn-sm">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- Intended Owner / Sub-Owner Live Restore Approval Notification Banner -->
+        <div id="owner-approval-banner" class="owner-approval-banner hidden" role="alert" aria-live="polite"></div>
+
+        <!-- Toast Notification Banner -->
+        <div id="toast-banner" class="toast hidden" role="status" aria-live="polite">
+          <span id="toast-message"></span>
+          <button type="button" id="btn-toast-close" class="toast-close" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <!-- Unified Backups Segmented Workspace Bar (shown for Backups / Policies / Templates) -->
+        <div id="backups-unified-nav" class="unified-seg-bar hidden" role="tablist" aria-label="Backups Workspace Views">
+          <div class="unified-seg-group">
+            <button type="button" role="tab" id="seg-backups-status" class="unified-seg-btn tab-btn" aria-selected="false" aria-controls="panel-status" data-tab="status">
+              <span>Live Backup Status</span>
+            </button>
+            <button type="button" role="tab" id="tab-configure" class="unified-seg-btn tab-btn" aria-selected="false" aria-controls="panel-configure" data-tab="configure">
+              <span>Backup Policies &amp; Setup</span>
+              <span id="rail-configs-count" class="unified-seg-count hidden">0</span>
+            </button>
+            <button type="button" role="tab" id="tab-protection" class="unified-seg-btn tab-btn" aria-selected="false" aria-controls="panel-protection" data-tab="protection">
+              <span>3-2-1-1-0, Compliance &amp; Hooks</span>
+            </button>
+          </div>
+          <span class="unified-seg-hint">Deterministic Data Protection &middot; 0 LLM Tokens</span>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- OVERVIEW: EXECUTIVE FLEET COMMAND CENTER                         -->
+        <!-- ================================================================ -->
+        <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
+          <!-- Command Header Strip -->
+          <div class="ov-command-bar">
+            <div>
+              <span class="section-eyebrow">Enterprise Command Center</span>
+              <h2 class="ov-hero-title">Fleet Protection &amp; Recovery Posture</h2>
+              <p class="muted-text" id="ov-sync-subtitle">Live protection SLA, multi-engine backup telemetry, active incidents, and recovery readiness across configured SAP systems.</p>
+            </div>
+            <div class="row-actions">
+              <button type="button" id="btn-ov-refresh" class="btn btn-secondary btn-sm">Refresh Fleet</button>
+              <button type="button" id="btn-ov-add-db" class="btn btn-primary btn-sm">+ Protect Database</button>
+              <button type="button" id="btn-ov-start-restore" class="btn btn-ghost btn-sm">Restore Wizard</button>
+            </div>
+          </div>
+
+          <!-- Row 1: Fleet Protection SLA Health Ring + 2x2 Executive KPI Grid -->
+          <div class="ov-hero-grid">
+            <article class="card ov-sla-card">
+              <div class="ov-sla-head">
+                <div>
+                  <span class="section-eyebrow">Protection SLA</span>
+                  <h3 class="card-title">Fleet Compliance Ring</h3>
+                </div>
+                <span id="ov-sla-status-badge" class="badge badge-neutral">Scanning...</span>
+              </div>
+              <div class="ov-sla-body">
+                <div class="ov-ring-wrap" aria-label="Fleet Protection SLA Percentage">
+                  <svg class="ov-sla-ring" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="ov-ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+                    <circle id="ov-sla-ring-arc" class="ov-ring-progress" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+                  </svg>
+                  <div class="ov-ring-center">
+                    <strong id="ov-sla-pct">&mdash;</strong>
+                    <span>Protected</span>
+                  </div>
+                </div>
+                <div class="ov-sla-metrics">
+                  <div class="ov-sla-stat">
+                    <span class="ov-dot ov-dot-ok"></span>
+                    <span>Healthy Databases</span>
+                    <strong id="ov-sla-healthy">0</strong>
+                  </div>
+                  <div class="ov-sla-stat">
+                    <span class="ov-dot ov-dot-warn"></span>
+                    <span>Attention / Pending</span>
+                    <strong id="ov-sla-warn">0</strong>
+                  </div>
+                  <div class="ov-sla-stat">
+                    <span class="ov-dot ov-dot-err"></span>
+                    <span>Active Failures</span>
+                    <strong id="ov-sla-fail">0</strong>
+                  </div>
+                  <div class="ov-sla-stat ov-sla-stat-muted">
+                    <span>Last Telemetry Check</span>
+                    <strong id="ov-last-sync" class="mono">&mdash;</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="ov-kpi-quad">
+              <article class="card ov-kpi-tile">
+                <span class="kpi-label">Protected Systems &amp; DBs</span>
+                <strong class="kpi-value" id="ov-kpi-systems">&mdash;</strong>
+                <span class="kpi-meta" id="ov-kpi-systems-meta">Configured policies &amp; discovered SIDs</span>
+              </article>
+              <article class="card ov-kpi-tile">
+                <span class="kpi-label">RPO / Latest Verified Backup</span>
+                <strong class="kpi-value ov-kpi-value-sm mono" id="ov-kpi-rpo">&mdash;</strong>
+                <span class="kpi-meta" id="ov-kpi-rpo-meta">Latest successful full / snapshot &amp; log</span>
+              </article>
+              <article class="card ov-kpi-tile ov-kpi-clickable" id="ov-kpi-incidents-card">
+                <span class="kpi-label">Active Failure Alerts</span>
+                <strong class="kpi-value" id="ov-kpi-incidents">&mdash;</strong>
+                <span class="kpi-meta" id="ov-kpi-incidents-meta">Click to open AI Failure RCA Workbench</span>
+              </article>
+              <article class="card ov-kpi-tile">
+                <span class="kpi-label">Recovery Audits &amp; Posture</span>
+                <strong class="kpi-value" id="ov-kpi-recoveries">&mdash;</strong>
+                <span class="kpi-meta" id="ov-kpi-recoveries-meta">Archived restores &amp; Zero-SSH guardrails</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- Row 2: Protected Systems Matrix (Left) + Active Incidents & Coverage (Right) -->
+          <div class="ov-main-grid">
+            <article class="card ov-systems-card">
+              <div class="card-header">
+                <div>
+                  <div class="title-row">
+                    <h3 class="card-title">Protected SAP Systems &amp; Database Health</h3>
+                    <span id="ov-systems-count-badge" class="badge badge-neutral">0 systems</span>
+                  </div>
+                  <p class="muted-text">Unified view of saved backup policies and live in-database backup status with 1-click operational jump links.</p>
+                </div>
+                <div class="card-header-actions">
+                  <button type="button" id="btn-ov-view-status" class="btn btn-ghost btn-sm">Full Status Table &rarr;</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>System / SID</th>
+                      <th>Policy &amp; Topology</th>
+                      <th>Health &amp; DBs</th>
+                      <th>Latest Full / Log (UTC)</th>
+                      <th>Quick Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ov-systems-tbody">
+                    <tr>
+                      <td colspan="5" class="empty-cell">Loading configured systems and live telemetry...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="ov-side-stack">
+              <!-- Active Incidents Watchlist -->
+              <article class="card ov-alerts-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Active Incident Watchlist</h3>
+                    <p class="muted-text">Unresolved backup &amp; restore alerts requiring operator action.</p>
+                  </div>
+                  <button type="button" id="btn-ov-open-rca" class="btn btn-ghost btn-xs">Open RCA &rarr;</button>
+                </div>
+                <div id="ov-alerts-list" class="ov-alerts-list">
+                  <p class="muted-text">Checking live telemetry for active failures...</p>
+                </div>
+              </article>
+
+              <!-- Engine Coverage & Recent Recovery Runs -->
+              <article class="card ov-coverage-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Engine &amp; Policy Coverage</h3>
+                    <p class="muted-text">Distribution across database engines, backup options, and recent recovery audits.</p>
+                  </div>
+                </div>
+                <div id="ov-engine-breakdown" class="ov-breakdown-list">
+                  <p class="muted-text">No configured engines yet.</p>
+                </div>
+                <div class="ov-recent-restores-head">
+                  <span class="section-eyebrow">Recent Recovery Runs</span>
+                  <button type="button" id="btn-ov-view-archives" class="link-btn">View All</button>
+                </div>
+                <div id="ov-recent-restores" class="ov-recent-restores">
+                  <p class="muted-text">No archived recovery executions yet.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Agentic AI Control Plane Status Strip -->
+          <article id="ov-ai-strip" class="card ov-ai-strip">
+            <div class="ov-ai-strip-left">
+              <span class="badge badge-info">AGENTIC SKILL AI</span>
+              <div class="ov-ai-strip-copy">
+                <strong>Enterprise ADK Skill Control Plane</strong>
+                <span id="ov-ai-strip-meta" class="muted-text">8 progressive-disclosure skills active &middot; Autonomy Ceiling: L1 Advisory &middot; Zero-SSH guardrails enforced</span>
+              </div>
+            </div>
+            <div class="row-actions">
+              <span id="ov-ai-freeze-badge" class="badge badge-warn hidden">CHANGE FREEZE ACTIVE</span>
+              <button type="button" id="btn-ov-open-aihub" class="btn btn-primary btn-sm">Open Agentic AI Hub &rarr;</button>
+            </div>
+          </article>
+
+          <!-- Row 3: Enterprise Quick-Launch Operations Strip -->
+          <div class="ov-quick-strip">
+            <button type="button" id="ov-quick-configure" class="ov-quick-tile">
+              <div class="ov-quick-icon">
+                <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 4.2V15.8M4.2 10H15.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <strong>Configure Backup Policy</strong>
+                <span>4-step wizard for Backint, Disk Snapshot &amp; Native DBs</span>
+              </div>
+            </button>
+            <button type="button" id="ov-quick-status" class="ov-quick-tile">
+              <div class="ov-quick-icon">
+                <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 14.5L7.2 10.2L10.4 12.8L16.8 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <strong>Backup Status &amp; Ad-Hoc Run</strong>
+                <span>Inspect SYSTEMDB + Tenants and run on-demand backups</span>
+              </div>
+            </button>
+            <button type="button" id="ov-quick-restore" class="ov-quick-tile">
+              <div class="ov-quick-icon">
+                <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.2 8.2A6.5 6.5 0 1 1 5.1 14.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M4.2 4.3V8.2H8.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <strong>Restore &amp; PITR Wizard</strong>
+                <span>Auto-identify latest SID snapshots &amp; run HA-safe recovery</span>
+              </div>
+            </button>
+            <button type="button" id="ov-quick-rca" class="ov-quick-tile">
+              <div class="ov-quick-icon">
+                <svg class="ui-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 2.8L17.4 15.8C17.8 16.5 17.3 17.3 16.5 17.3H3.5C2.7 17.3 2.2 16.5 2.6 15.8L10 2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M10 8V11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <strong>AI Failure RCA Workbench</strong>
+                <span>Diagnose backup &amp; restore failures with Zero-SSH fix actions</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- AI & GOVERNANCE: BACKUP COPILOT, GUARDRAILS & GCP IAM ACCESS     -->
+        <!-- ================================================================ -->
+        <section id="panel-aihub" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-aihub">
+          <div class="cfg-subtabs-bar" role="tablist" aria-label="AI and Governance Sections">
+            <div class="cfg-subtabs-group">
+              <button type="button" role="tab" id="btn-aihub-tab-copilot" class="cfg-subtab-btn is-active" aria-selected="true" data-aihub-tab="copilot">
+                <span>1. SAP Backup AI</span>
+                <span id="aihub-finops-pill" class="badge badge-ok">0-Tok Ready</span>
+              </button>
+              <button type="button" role="tab" id="btn-aihub-tab-governance" class="cfg-subtab-btn" aria-selected="false" data-aihub-tab="governance">
+                <span>2. Backup Guardrails &amp; Approvals</span>
+                <span id="aihub-gov-badge" class="badge badge-neutral">L1</span>
+              </button>
+              <button type="button" role="tab" id="btn-aihub-tab-rbac" class="cfg-subtab-btn" aria-selected="false" data-aihub-tab="rbac">
+                <span>3. Access Control (GCP IAM)</span>
+                <span id="aihub-rbac-badge" class="badge badge-info">GCP IAM</span>
+              </button>
+            </div>
+            <div class="row-actions">
+              <span id="aihub-skills-badge" class="badge badge-neutral hidden">8 Skills</span>
+              <input type="text" id="aihub-sid-filter" class="aihub-sid-input" maxlength="3" placeholder="All SIDs (filter)" aria-label="Optional SAP SID filter for AI and Governance" spellcheck="false">
+            </div>
+          </div>
+
+          <!-- VIEW 1: Clean Full-Width SAP Backup AI (Non-Deterministic Reasoning Only) -->
+          <div id="aihub-view-copilot" class="aihub-subview">
+            <article class="card aihub-chat-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">SAP Backup AI</h2>
+                  <p class="muted-text">Use AI for troubleshooting, cross-SID recovery planning, or executive backup summaries. Routine checks run at <strong>0 tokens</strong> and respect your GCP IAM role.</p>
+                </div>
+                <div class="row-actions">
+                  <select id="aihub-model-mode" class="aihub-mode-select" aria-label="SAP Backup AI Model Routing Mode">
+                    <option value="auto" selected>Auto-Route (Optimal Cost)</option>
+                    <option value="zero_token">Zero-Token Only ($0)</option>
+                    <option value="fast">Fast (Flash-Lite)</option>
+                    <option value="reasoning">Deep Reasoning</option>
+                  </select>
+                  <button type="button" id="btn-aihub-chat-clear" class="btn btn-ghost btn-sm">New Thread</button>
+                </div>
+              </div>
+
+              <div class="chip-row aihub-prompt-chips">
+                <button type="button" class="chip-btn aihub-quick-prompt" data-prompt="Investigate the latest backup or restore failure and recommend safe Zero-SSH next steps.">Investigate Latest Failure</button>
+                <button type="button" class="chip-btn aihub-quick-prompt aihub-zero-tok-chip" data-fast-action="sid_snapshots" data-prompt="List latest /hana/data disk snapshots">Latest Recovery Snapshots · 0 tok</button>
+                <button type="button" class="chip-btn aihub-quick-prompt" data-prompt="Validate a safe Cross-SID Point-in-Time recovery approach (dry run) and list prerequisites.">Plan Cross-SID Recovery</button>
+                <button type="button" class="chip-btn aihub-quick-prompt aihub-zero-tok-chip" data-fast-action="sla_audit" data-prompt="Audit fleet backup SLA and cron collisions">Check Backup SLA · 0 tok</button>
+              </div>
+
+              <div id="aihub-chat-log" class="aihub-chat-log" aria-live="polite">
+                <div class="aihub-msg aihub-msg-bot">
+                  <div class="aihub-msg-head">
+                    <strong>SAP Backup AI</strong>
+                    <span class="badge badge-ok">GCP IAM Enforced</span>
+                  </div>
+                  <p>Ask me to troubleshoot a failed backup/restore, find the latest clean recovery snapshot, plan a cross-SID restore, or draft a CAB update. Destructive actions always require explicit confirmation.</p>
+                </div>
+              </div>
+
+              <form id="form-aihub-chat" class="aihub-chat-form">
+                <input type="text" id="aihub-chat-input" autocomplete="off" placeholder="Ask about backups, failures, or recovery (e.g. 'Why did HA7 fail?' or 'Find latest HA7 snapshot')..." required>
+                <button type="submit" id="btn-aihub-send" class="btn btn-primary">Send</button>
+              </form>
+            </article>
+          </div>
+
+          <!-- VIEW 2: Backup Guardrails, 4-Eyes Restore Approvals & Optional Audits/AI Budget -->
+          <div id="aihub-view-governance" class="aihub-subview hidden">
+            <div class="aihub-two-col">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Backup &amp; Restore Safety Guardrails</h2>
+                    <p class="muted-text" id="gov-policy-meta">Controls RPO targets, change-freeze windows, ITSM change tickets, and 4-Eyes dual-approval for destructive restores.</p>
+                  </div>
+                </div>
+
+                <form id="form-enterprise-gov" class="form-grid">
+                  <label class="field">
+                    <span>AI Autonomy Ceiling</span>
+                    <select id="gov-autonomy-ceiling">
+                      <option value="L1">L1 · Read-Only &amp; Advisory Only (Recommended)</option>
+                      <option value="L2">L2 · Allow Safe Reversible Retries</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Prod Full/Snapshot RPO (Hours)</span>
+                    <input type="number" id="gov-rpo-hours" value="24" min="1" max="720">
+                  </label>
+                  <label class="field">
+                    <span>Prod Log RPO (Minutes)</span>
+                    <input type="number" id="gov-log-rpo-mins" value="60" min="5" max="1440">
+                  </label>
+                  <label class="field">
+                    <span>Change-Freeze / Blackout Until (UTC)</span>
+                    <input type="text" id="gov-freeze-until" value="" placeholder="YYYY-MM-DD HH:MM:SS UTC" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Restore Approval Expiry (Minutes)</span>
+                    <input type="number" id="gov-approval-ttl" value="30" min="5" max="1440">
+                  </label>
+                  <label class="field">
+                    <span>Organization Email Domain (4-Eyes)</span>
+                    <input type="text" id="gov-org-domain" value="" placeholder="Auto-detected (e.g. company.com)" spellcheck="false">
+                  </label>
+                  <label class="field field-span-full">
+                    <span>Change-Freeze / Maintenance Reason</span>
+                    <input type="text" id="gov-freeze-reason" value="" placeholder="e.g. Month-end financial close freeze or planned SAP patching" spellcheck="false">
+                  </label>
+
+                  <div class="gov-switches field-span-full">
+                    <label class="gov-switch-row">
+                      <input type="checkbox" id="gov-freeze-active">
+                      <span><strong>Enforce Change-Freeze / Maintenance Blackout</strong> &mdash; blocks policy updates &amp; restores unless break-glass override is logged</span>
+                    </label>
+                    <label class="gov-switch-row">
+                      <input type="checkbox" id="gov-ticket-l34">
+                      <span><strong>Require ITSM Change Ticket</strong> &mdash; enforces ticket ID (<code>CHG...</code> / <code>INC...</code>) on policy apply &amp; restore</span>
+                    </label>
+                    <label class="gov-switch-row">
+                      <input type="checkbox" id="gov-dual-l4" checked>
+                      <span><strong>Require Owner Approval for Restore</strong> &mdash; emails the SID Owner(s) when a restore is triggered; next steps only run once approved</span>
+                    </label>
+                  </div>
+
+                  <div class="form-actions field-span-full">
+                    <button type="submit" id="btn-save-governance" class="btn btn-primary">Save Guardrails</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">SID Restore Owners &amp; Approval Workflow</h2>
+                    <p class="muted-text">Assign <strong>Owner</strong> &amp; optional <strong>Sub-Owner</strong> from the <strong>same organization domain</strong>. Triggering a restore emails them for approval; restore steps only run once approved.</p>
+                  </div>
+                  <span id="mfa-email-delivery-badge" class="badge badge-ok">GCP Monitoring Email Ready</span>
+                </div>
+
+                <form id="form-sid-owners" class="form-grid">
+                  <label class="field">
+                    <span>SAP SID *</span>
+                    <input type="text" id="sid-owner-sid" maxlength="3" placeholder="e.g. HA7" required spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Primary Owner Email (Same Org) *</span>
+                    <input type="email" id="sid-owner-primary" placeholder="owner@yourorg.com" required spellcheck="false">
+                  </label>
+                  <label class="field field-span-full">
+                    <span>Sub-Owner / Backup Approver Email (Optional, Same Org)</span>
+                    <input type="email" id="sid-owner-sub" placeholder="subowner@yourorg.com (optional)" spellcheck="false">
+                  </label>
+                  <div class="form-actions field-span-full">
+                    <button type="submit" id="btn-save-sid-owners" class="btn btn-primary btn-sm">Save SID Owners</button>
+                  </div>
+                  <div id="sid-owners-feedback" class="callout callout-err field-span-full hidden"></div>
+                </form>
+
+                <div class="table-wrap aihub-section-block">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>SID</th>
+                        <th>Primary Owner</th>
+                        <th>Sub-Owner</th>
+                        <th>Org Domain</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sid-owners-tbody">
+                      <tr>
+                        <td colspan="5" class="empty-cell">No SID restore owners configured yet. Add Owner email(s) above before triggering restores.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="card-header aihub-section-block">
+                  <div>
+                    <h3 class="card-title">Restore Approval Queue (Pending · Last 2 Hours)</h3>
+                    <p class="muted-text">Shows only pending requests from the last 2 hours. Requests older than 2 hours auto-reject, and all approvals &amp; rejections are audited in the Audit Log.</p>
+                  </div>
+                  <button type="button" id="btn-gov-refresh-approvals" class="btn btn-ghost btn-xs">Refresh</button>
+                </div>
+
+                <form id="form-gov-approval-create" class="gov-approval-form">
+                  <input type="text" id="gov-apr-sid" maxlength="3" placeholder="SID (e.g. PRD)" required spellcheck="false">
+                  <input type="text" id="gov-apr-ticket" placeholder="Ticket (e.g. CHG0012345)" spellcheck="false">
+                  <input type="text" id="gov-apr-summary" placeholder="Restore scope summary" required spellcheck="false">
+                  <button type="submit" id="btn-gov-create-approval" class="btn btn-secondary btn-sm">Request Approval</button>
+                </form>
+
+                <div id="gov-approvals-list" class="stack-list">
+                  <p class="muted-text">No pending restore approval requests.</p>
+                </div>
+              </article>
+            </div>
+
+            <!-- Collapsible: AI Token Budget & Cost Controls (Zero clutter by default) -->
+            <article class="card">
+              <details>
+                <summary class="details-summary">AI Token Budget &amp; Spend Controls (<span id="ai-finops-budget-badge">Healthy</span>)</summary>
+                <div class="details-body">
+                  <div class="row-actions">
+                    <button type="button" id="btn-ai-finops-refresh" class="btn btn-ghost btn-xs">Refresh Metering</button>
+                  </div>
+                  <div id="ai-finops-kpi-strip" class="saved-kpi-strip"></div>
+                  <div id="aihub-finops-mini-body" class="hidden"></div>
+                  <div class="aihub-two-col aihub-section-block">
+                    <form id="form-ai-finops-policy" class="form-grid">
+                      <label class="field">
+                        <span>Monthly AI Cap (USD)</span>
+                        <input type="number" id="finops-monthly-usd" value="50" min="1" max="10000" step="1">
+                      </label>
+                      <label class="field">
+                        <span>Daily User Token Quota</span>
+                        <input type="number" id="finops-daily-tokens" value="150000" min="5000" max="5000000" step="5000">
+                      </label>
+                      <label class="field">
+                        <span>Max Tool Calls / Turn</span>
+                        <input type="number" id="finops-max-tool-calls" value="4" min="1" max="12">
+                      </label>
+                      <label class="field">
+                        <span>Rolling History (Turns)</span>
+                        <input type="number" id="finops-max-history" value="4" min="1" max="12">
+                      </label>
+                      <label class="field">
+                        <span>Max Output (Fast)</span>
+                        <input type="number" id="finops-out-fast" value="1024" min="256" max="4096" step="128">
+                      </label>
+                      <label class="field">
+                        <span>Max Output (Reasoning)</span>
+                        <input type="number" id="finops-out-reasoning" value="2048" min="512" max="8192" step="128">
+                      </label>
+                      <div class="gov-switches field-span-full">
+                        <label class="gov-switch-row">
+                          <input type="checkbox" id="finops-enable-tier0" checked>
+                          <span><strong>Tier 0 Zero-Token Fast Path</strong> &mdash; deterministic checks cost $0</span>
+                        </label>
+                        <label class="gov-switch-row">
+                          <input type="checkbox" id="finops-enable-lazy" checked>
+                          <span><strong>GCP IAM Role-Scoped LAZY Tools</strong> &mdash; minimizes prompt schema tokens</span>
+                        </label>
+                        <label class="gov-switch-row">
+                          <input type="checkbox" id="finops-auto-downgrade" checked>
+                          <span><strong>Auto-Fallback to Tier 0 at 100% Cap</strong> &mdash; backups &amp; restores stay 100% live</span>
+                        </label>
+                      </div>
+                      <div class="form-actions field-span-full">
+                        <button type="submit" id="btn-save-ai-finops-policy" class="btn btn-primary btn-sm">Save AI Budget</button>
+                      </div>
+                    </form>
+
+                    <div class="table-wrap">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Tier / Skill</th>
+                            <th>Calls</th>
+                            <th>Tokens</th>
+                            <th>Est. USD</th>
+                          </tr>
+                        </thead>
+                        <tbody id="ai-finops-breakdown-tbody">
+                          <tr>
+                            <td colspan="4" class="empty-cell">No SAP Backup AI calls recorded this month yet.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <!-- Collapsible: On-Demand Backup Audits (SLA, WORM Cyber, Sandbox DR Drill & Storage FinOps) -->
+            <article class="card">
+              <details>
+                <summary class="details-summary">On-Demand Backup Audits (SLA &amp; Collisions, WORM Cyber-Resilience, Sandbox DR Drill &amp; Storage FinOps &mdash; 0 Tokens)</summary>
+                <div class="details-body stack-list">
+                  <div class="row-actions">
+                    <button type="button" id="btn-aihub-run-all-audits" class="btn btn-secondary btn-sm">Run All Audits (0 tok)</button>
+                    <button type="button" id="btn-aihub-exec-brief" class="btn btn-primary btn-sm">Generate Executive AI Brief</button>
+                    <button type="button" id="btn-run-sla-audit" class="btn btn-ghost btn-sm">SLA &amp; Collisions</button>
+                    <button type="button" id="btn-export-sla-csv" class="btn btn-ghost btn-sm" disabled>Export SLA CSV</button>
+                    <button type="button" id="btn-run-cyber-scan" class="btn btn-ghost btn-sm">Scan WORM Cyber</button>
+                    <button type="button" id="btn-run-finops-audit" class="btn btn-ghost btn-sm">Storage FinOps</button>
+                  </div>
+                  <p class="muted-text" id="aihub-sla-meta">Run deterministic fleet compliance checks on demand without consuming LLM tokens.</p>
+                  <div id="aihub-sla-kpis" class="saved-kpi-strip hidden"></div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>SID / Database</th>
+                          <th>Engine &amp; Node</th>
+                          <th>Full Age (h)</th>
+                          <th>Log Age (m)</th>
+                          <th>SLA Verdict</th>
+                          <th>Assessment</th>
+                        </tr>
+                      </thead>
+                      <tbody id="aihub-sla-tbody">
+                        <tr>
+                          <td colspan="6" class="empty-cell">Click <strong>Run All Audits</strong> or <strong>SLA &amp; Collisions</strong> to evaluate.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div id="aihub-collisions-wrap" class="aihub-section-block hidden">
+                    <h4 class="card-title">Schedule Collisions</h4>
+                    <div id="aihub-collisions-list" class="stack-list"></div>
+                  </div>
+                  <div id="aihub-cyber-results" class="stack-list"></div>
+                  <div id="aihub-finops-results" class="stack-list"></div>
+                  <form id="form-dr-drill" class="form-grid aihub-section-block">
+                    <div class="form-divider field-span-full"><span>Isolated Sandbox DR Fire-Drill Planner (Prod Subnets Blocked)</span></div>
+                    <label class="field">
+                      <span>SAP SID *</span>
+                      <input type="text" id="drill-sid" maxlength="3" placeholder="e.g. PRD" required spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>Snapshot</span>
+                      <input type="text" id="drill-snapshot" value="latest" spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>Isolated Drill VPC *</span>
+                      <input type="text" id="drill-vpc" placeholder="e.g. sap-dr-sandbox-vpc" required spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>Isolated Drill Subnet *</span>
+                      <input type="text" id="drill-subnet" placeholder="e.g. sap-dr-sandbox-subnet" required spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>Live Prod Subnet Guard</span>
+                      <input type="text" id="drill-prod-subnet" placeholder="e.g. prod-hana-subnet" spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>Teardown TTL (Min)</span>
+                      <input type="number" id="drill-ttl" value="90" min="30" max="240">
+                    </label>
+                    <div class="form-actions field-span-full">
+                      <button type="submit" id="btn-run-dr-drill-plan" class="btn btn-secondary btn-sm">Plan Isolated DR Drill</button>
+                    </div>
+                  </form>
+                  <div id="aihub-dr-drill-result" class="stack-list hidden"></div>
+                  <div id="gov-tiers-strip" class="gov-tiers-grid hidden"></div>
+                </div>
+              </details>
+            </article>
+          </div>
+
+          <!-- VIEW 3: Clean Native GCP IAM Access Control (Zero Separate RBAC) -->
+          <div id="aihub-view-rbac" class="aihub-subview hidden">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <div class="title-row">
+                    <h2 class="card-title">Backup &amp; Recovery Access Control (GCP IAM)</h2>
+                    <span id="rbac-source-badge" class="badge badge-ok">GCP IAM v3</span>
+                  </div>
+                  <p id="rbac-sync-summary" class="muted-text">Permissions are resolved live from GCP IAM (e.g., <code>sapRecoveryOperator</code> for restores only, <code>sapBackupOperator</code> for backups only). No separate RBAC database.</p>
+                </div>
+                <div class="row-actions">
+                  <button type="button" id="btn-rbac-sync-iam" class="btn btn-secondary btn-sm">Sync GCP IAM</button>
+                  <a id="link-rbac-gcp-iam-console" class="btn btn-primary btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Open GCP IAM Console</a>
+                </div>
+              </div>
+              <div id="rbac-sync-meta" class="rbac-iam-meta-strip"></div>
+            </article>
+
+            <div class="aihub-two-col">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 id="rbac-bindings-title" class="card-title">Active GCP IAM Role Bindings</h3>
+                    <p id="rbac-bindings-sub" class="muted-text">Synced live using read-only <code>roles/iam.securityReviewer</code>.</p>
+                  </div>
+                  <button type="button" id="btn-rbac-refresh" class="btn btn-ghost btn-xs">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Principal</th>
+                        <th>Role</th>
+                        <th>SID Scope</th>
+                        <th>Status / JIT</th>
+                        <th>Source</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rbac-bindings-tbody">
+                      <tr>
+                        <td colspan="6" class="empty-cell">No mapped GCP IAM role bindings found yet.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Test User Access</h3>
+                    <p class="muted-text">Verify whether a user can trigger backups, restores, or policy changes on a specific SID.</p>
+                  </div>
+                </div>
+                <form id="form-rbac-check" class="form-grid">
+                  <label class="field field-span-full">
+                    <span>User Email *</span>
+                    <input type="text" id="rbac-check-email" required placeholder="e.g. dr-lead@example.com" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Activity</span>
+                    <select id="rbac-check-perm">
+                      <option value="restore.execute">Trigger Recovery (restore.execute)</option>
+                      <option value="restore.validate">Validate Recovery (restore.validate)</option>
+                      <option value="backup.trigger">Trigger Backup (backup.trigger)</option>
+                      <option value="backup.retry">Retry Backup (backup.retry)</option>
+                      <option value="config.apply">Apply Policy (config.apply)</option>
+                      <option value="config.delete">Delete Policy (config.delete)</option>
+                      <option value="restore.approval.review">Approve L4 Restore (restore.approval.review)</option>
+                      <option value="governance.write">Edit Guardrails (governance.write)</option>
+                      <option value="status.read">View Status (status.read)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>SAP SID</span>
+                    <input type="text" id="rbac-check-sid" maxlength="3" placeholder="e.g. HA7" spellcheck="false">
+                  </label>
+                  <div class="form-actions field-span-full">
+                    <button type="submit" id="btn-rbac-check" class="btn btn-secondary">Evaluate Access</button>
+                  </div>
+                </form>
+                <div id="rbac-check-result" class="aihub-section-block hidden"></div>
+              </article>
+            </div>
+
+            <!-- Collapsible: Generate gcloud / Terraform IAM Grant Command -->
+            <article class="card">
+              <details>
+                <summary class="details-summary">Grant a Role via GCP IAM (Generate <code>gcloud</code> &amp; Terraform Command)</summary>
+                <div class="details-body">
+                  <form id="form-rbac-binding" class="form-grid">
+                    <label class="field">
+                      <span>Principal Type</span>
+                      <select id="rbac-subject-type">
+                        <option value="user" selected>User (user:)</option>
+                        <option value="group">Google Group (group:)</option>
+                        <option value="serviceAccount">Service Account</option>
+                        <option value="domain">Domain (domain:)</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Principal Email or Domain *</span>
+                      <input type="text" id="rbac-subject" required placeholder="e.g. dr-lead@example.com" spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>SID Scope (* = All)</span>
+                      <input type="text" id="rbac-sids" value="*" placeholder="e.g. * or HA7" spellcheck="false">
+                    </label>
+                    <label class="field">
+                      <span>JIT Expiry UTC (Optional)</span>
+                      <input type="text" id="rbac-expires" value="" placeholder="YYYY-MM-DD HH:MM:SS UTC" spellcheck="false">
+                    </label>
+                    <div class="field field-span-full">
+                      <span>Select GCP Custom IAM Role(s) *</span>
+                      <div id="rbac-role-checks" class="rbac-checks-grid"></div>
+                    </div>
+                    <label class="field field-span-full" id="wrap-rbac-note">
+                      <span>Audit Note (Optional)</span>
+                      <input type="text" id="rbac-note" value="" placeholder="Optional note" spellcheck="false">
+                    </label>
+                    <div class="form-actions field-span-full">
+                      <button type="button" id="btn-rbac-generate-iam" class="btn btn-primary">Generate gcloud &amp; Terraform</button>
+                      <button type="submit" id="btn-rbac-save-binding" class="btn btn-secondary">Apply Role Binding</button>
+                    </div>
+                  </form>
+                  <div id="rbac-iam-snippet-box" class="aihub-section-block hidden"></div>
+                </div>
+              </details>
+            </article>
+
+            <!-- Collapsible: Reference — 7 Custom IAM Roles & Loaded ADK Skills -->
+            <article class="card">
+              <details>
+                <summary class="details-summary">Reference: 7 GCP Custom IAM Roles &amp; Loaded AI Skills</summary>
+                <div class="details-body stack-list">
+                  <div id="rbac-roles-grid" class="rbac-roles-grid"></div>
+                  <div class="row-actions">
+                    <span class="muted-text" id="aihub-skills-meta">Loaded ADK skills (role-scoped, lazy-loaded on demand).</span>
+                    <button type="button" id="btn-aihub-reload-skills" class="btn btn-ghost btn-xs">Refresh Skills</button>
+                  </div>
+                  <div id="aihub-skills-catalog" class="rbac-roles-grid"></div>
+                </div>
+              </details>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- ENTERPRISE PROTECTION & COMPLIANCE SUITE (100% DETERMINISTIC)    -->
+        <!-- ================================================================ -->
+        <section id="panel-protection" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-protection">
+          <div class="cfg-subtabs-bar" role="tablist" aria-label="Enterprise Protection &amp; Compliance Sections">
+            <div class="cfg-subtabs-group">
+              <button type="button" role="tab" id="btn-prot-tab-vault" class="cfg-subtab-btn is-active" aria-selected="true" data-prot-tab="vault">
+                <span>1. 3-2-1-1-0 Vault &amp; Legal Holds</span>
+                <span id="prot-32110-badge" class="badge badge-info">3-2-1-1-0</span>
+              </button>
+              <button type="button" role="tab" id="btn-prot-tab-compliance" class="cfg-subtab-btn" aria-selected="false" data-prot-tab="compliance">
+                <span>2. Compliance Audit Pack</span>
+                <span class="badge badge-ok">SOC2 / ISO</span>
+              </button>
+              <button type="button" role="tab" id="btn-prot-tab-hooks" class="cfg-subtab-btn" aria-selected="false" data-prot-tab="hooks">
+                <span>3. Custom Pre/Post Scripts</span>
+                <span id="prot-hooks-badge" class="badge badge-info">Zero-SSH</span>
+              </button>
+            </div>
+            <span class="badge badge-ok">Deterministic Plane · 0 LLM Tokens</span>
+          </div>
+
+          <!-- SUB-VIEW 1: 3-2-1-1-0 Vault Resilience & Legal Holds -->
+          <div id="prot-view-vault" class="prot-subview">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">3-2-1-1-0 Enterprise Resilience &amp; Cross-Region Vault Scorecard</h2>
+                  <p class="muted-text">Deterministically evaluates <strong>3</strong> copies, <strong>2</strong> storage tiers, <strong>1</strong> cross-region DR copy, <strong>1</strong> immutable WORM / Legal Hold copy, and <strong>0</strong> unverified DR errors per SID.</p>
+                </div>
+                <div class="row-actions">
+                  <button type="button" id="btn-prot-run-32110" class="btn btn-primary btn-sm">Evaluate 3-2-1-1-0 (0 tok)</button>
+                  <button type="button" id="btn-prot-32110-ai-plan" class="btn btn-secondary btn-sm">Ask SAP Backup AI to Fix Gaps</button>
+                </div>
+              </div>
+              <div id="prot-32110-results" class="stack-list">
+                <p class="muted-text">Click <strong>Evaluate 3-2-1-1-0 (0 tok)</strong> to score each protected SID across all 5 enterprise resilience pillars.</p>
+              </div>
+            </article>
+
+            <div class="aihub-two-col">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Place Recovery Point Legal Hold</h2>
+                    <p class="muted-text">Pin a specific snapshot or backup under immutable Legal Hold so lifecycle rules and FinOps cleanup never expire it (requires <code>governance.write</code>).</p>
+                  </div>
+                </div>
+                <form id="form-prot-legal-hold" class="form-grid">
+                  <label class="field">
+                    <span>SAP SID *</span>
+                    <input type="text" id="lh-sid" maxlength="3" required placeholder="e.g. PRD" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Recovery Point Type</span>
+                    <select id="lh-type">
+                      <option value="disk_snapshot" selected>GCE Disk Snapshot</option>
+                      <option value="backint_full">Backint Full Backup</option>
+                      <option value="gcs_archive">GCS WORM Archive</option>
+                    </select>
+                  </label>
+                  <label class="field field-span-full">
+                    <span>Snapshot / Backup ID *</span>
+                    <input type="text" id="lh-point-name" required placeholder="e.g. hana-prd-data-20261210" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Case / Audit Ref</span>
+                    <input type="text" id="lh-case-ref" placeholder="e.g. AUDIT-2026-Q4" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Justification *</span>
+                    <input type="text" id="lh-reason" required placeholder="e.g. Year-end financial audit retention hold" spellcheck="false">
+                  </label>
+                  <div class="form-actions field-span-full">
+                    <button type="submit" id="btn-prot-place-hold" class="btn btn-primary">Place Legal Hold</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Active Recovery Point Legal Holds</h2>
+                    <p class="muted-text">Persisted durably in Cloud Logging (<code>sap_backup_legal_holds</code>).</p>
+                  </div>
+                  <button type="button" id="btn-prot-refresh-holds" class="btn btn-ghost btn-xs">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>SID / Recovery Point</th>
+                        <th>Case &amp; Reason</th>
+                        <th>Placed By</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prot-legal-holds-tbody">
+                      <tr>
+                        <td colspan="4" class="empty-cell">No active recovery point legal holds.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 2: Signed Compliance Evidence Pack (Change-Freeze managed centrally under AI & Governance) -->
+          <div id="prot-view-compliance" class="prot-subview hidden">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <div class="title-row">
+                    <h2 class="card-title">Auditor-Ready Compliance Evidence Pack (SOC2 / ISO-27001 / SOX)</h2>
+                    <span class="badge badge-ok">SHA-256 Checksummed · 0 LLM Tokens</span>
+                  </div>
+                  <p class="muted-text">Exports a single tamper-evident JSON package combining Zero-SSH posture, Native GCP IAM v3 RBAC, Change-Freeze &amp; Approval Guardrails, 3-2-1-1-0 Resilience, Legal Holds, and AI Token FinOps.</p>
+                </div>
+                <div class="row-actions">
+                  <button type="button" id="btn-prot-open-freeze" class="btn btn-ghost btn-sm">Manage Change-Freeze Window &rarr;</button>
+                  <button type="button" id="btn-prot-generate-pack" class="btn btn-primary btn-sm">Generate &amp; Download Evidence Pack</button>
+                </div>
+              </div>
+              <div id="prot-pack-preview" class="stack-list">
+                <p class="muted-text">Click <strong>Generate &amp; Download Evidence Pack</strong> to produce a signed SHA-256 audit artifact.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- SUB-VIEW 4: Zero-SSH Custom Pre/Post Hook Scripts (Backup & Restore) -->
+          <div id="prot-view-hooks" class="prot-subview hidden">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <div class="title-row">
+                    <h2 class="card-title">Zero-SSH Custom Pre/Post Scripts (Backup &amp; Restore Hooks)</h2>
+                    <span class="badge badge-ok">Path Allow-Listed · SHA-256 Verified</span>
+                  </div>
+                  <p class="muted-text">Run approved custom scripts before/after Backup or Restore without SSH. Scripts must live under <code>/opt/sap-backup-hooks/</code> or <code>/usr/local/sap-hooks/</code> and dispatch over private Pub/Sub with full audit logging.</p>
+                </div>
+                <button type="button" id="btn-prot-refresh-hooks" class="btn btn-ghost btn-sm">Refresh Scripts</button>
+              </div>
+              <div id="prot-hook-blueprints" class="rbac-roles-grid"></div>
+            </article>
+
+            <div class="aihub-two-col">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Register Approved Hook Script</h2>
+                    <p class="muted-text">Requires <code>config.save</code> (<code>sapBackupArchitect</code>). Optional SHA-256 checksum pins script integrity on the VM.</p>
+                  </div>
+                </div>
+                <form id="form-prot-hook" class="form-grid">
+                  <label class="field field-span-full">
+                    <span>Hook Display Name *</span>
+                    <input type="text" id="hk-name" required placeholder="e.g. Pre-Restore: Stop SAP ASCS &amp; PAS" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Activity</span>
+                    <select id="hk-activity">
+                      <option value="restore" selected>Restore</option>
+                      <option value="backup">Backup</option>
+                      <option value="both">Both (Backup &amp; Restore)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Execution Phase</span>
+                    <select id="hk-phase">
+                      <option value="pre" selected>Pre-Activity (Before)</option>
+                      <option value="post">Post-Activity (After)</option>
+                    </select>
+                  </label>
+                  <label class="field field-span-full">
+                    <span>Allow-Listed Script Path on VM *</span>
+                    <input type="text" id="hk-path" required placeholder="/opt/sap-backup-hooks/pre_restore_stop_sap.sh" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Run As OS User</span>
+                    <select id="hk-run-as">
+                      <option value="sidadm" selected>&lt;sid&gt;adm</option>
+                      <option value="root">root</option>
+                      <option value="sapadm">sapadm</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>On Hook Failure</span>
+                    <select id="hk-on-failure">
+                      <option value="abort" selected>Abort Activity (Recommended for Pre)</option>
+                      <option value="warn_continue">Warn &amp; Continue</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Allowed SIDs (* = All)</span>
+                    <input type="text" id="hk-sids" value="*" placeholder="e.g. * or HA7,QAS" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span>Timeout (Seconds)</span>
+                    <input type="number" id="hk-timeout" value="300" min="10" max="1800">
+                  </label>
+                  <label class="field field-span-full">
+                    <span>SHA-256 Checksum Pin (Optional, 64 hex chars)</span>
+                    <input type="text" id="hk-sha256" placeholder="Optional: sha256sum output for tamper-proof execution" spellcheck="false">
+                  </label>
+                  <label class="field field-span-full">
+                    <span>Safe Environment Params (Optional, comma-separated KEY=VAL)</span>
+                    <input type="text" id="hk-env" placeholder="e.g. SAP_CLIENT=100,NOTIFY_MODE=STRICT" spellcheck="false">
+                  </label>
+                  <label class="field field-span-full">
+                    <span>Description</span>
+                    <input type="text" id="hk-desc" placeholder="What this script does before/after backup or restore" spellcheck="false">
+                  </label>
+                  <div class="form-actions field-span-full">
+                    <button type="submit" id="btn-prot-save-hook" class="btn btn-primary">Register Approved Script</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Approved Custom Scripts Registry</h2>
+                    <p class="muted-text">Run any approved script ad-hoc (Dry-Run preview or Zero-SSH Pub/Sub) or attach to Backup/Restore jobs.</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Script &amp; Path</th>
+                        <th>Lifecycle</th>
+                        <th>Policy</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prot-hooks-tbody">
+                      <tr>
+                        <td colspan="4" class="empty-cell">No custom hook scripts registered yet. Click a starter blueprint above or register your script.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="prot-hook-run-output" class="aihub-section-block hidden"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 1: CONFIGURE & UPDATE DATABASE BACKUP                        -->
+        <!-- ================================================================ -->
+        <section id="panel-configure" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-configure">
+      <!-- Tab 1 Sub-Navigation: Multi-Database Saved Configurations vs. 4-Step Wizard -->
+      <div class="cfg-subtabs-bar" role="tablist" aria-label="Database Backup Workspace Views">
+        <div class="cfg-subtabs-group">
+          <button type="button" role="tab" id="btn-cfg-subtab-saved" class="cfg-subtab-btn is-active" aria-selected="true" aria-controls="saved-configs-card" data-cfg-subtab="saved">
+            <span>Saved Configurations</span>
+            <span id="saved-configs-count" class="badge badge-neutral">0</span>
+          </button>
+          <button type="button" role="tab" id="btn-cfg-subtab-wizard" class="cfg-subtab-btn" aria-selected="false" aria-controls="card-configure-wizard" data-cfg-subtab="wizard">
+            <span>Configure / Update Wizard</span>
+            <span id="cfg-subtab-edit-pill" class="badge badge-info hidden">Editing</span>
+          </button>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="btn-new-config" class="btn btn-primary btn-sm">+ Add Database</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB A: Multi-Database Saved Configurations Fleet Inventory -->
+      <article class="card" id="saved-configs-card" role="tabpanel" aria-labelledby="btn-cfg-subtab-saved">
+        <div class="card-header">
+          <div>
+            <div class="title-row">
+              <h2 class="card-title">Saved Database Configurations</h2>
+              <span id="saved-configs-filtered-meta" class="badge badge-neutral">0 databases</span>
+            </div>
+            <p class="muted-text">Manage backup configurations across multiple SAP &amp; enterprise databases (SAP HANA, MaxDB, ASE, Oracle, IBM Db2, SQL Server). Persisted durably in Cloud Logging (<code>sap_backup_saved_configs</code>).</p>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" id="btn-refresh-configs" class="btn btn-ghost btn-sm">Refresh</button>
+            <button type="button" id="btn-saved-add-db" class="btn btn-primary btn-sm">+ Add Database</button>
+          </div>
+        </div>
+
+        <!-- Multi-Database Fleet Summary KPIs -->
+        <div id="saved-kpi-strip" class="saved-kpi-strip">
+          <div class="saved-kpi-tile">
+            <span class="saved-kpi-label">Total Databases</span>
+            <strong id="saved-kpi-total" class="saved-kpi-val">0</strong>
+          </div>
+          <div class="saved-kpi-tile">
+            <span class="saved-kpi-label">Applied / Active</span>
+            <strong id="saved-kpi-applied" class="saved-kpi-val saved-kpi-ok">0</strong>
+          </div>
+          <div class="saved-kpi-tile">
+            <span class="saved-kpi-label">Saved / Drafts</span>
+            <strong id="saved-kpi-drafts" class="saved-kpi-val">0</strong>
+          </div>
+          <div class="saved-kpi-tile">
+            <span class="saved-kpi-label">Engines Covered</span>
+            <strong id="saved-kpi-engines" class="saved-kpi-val saved-kpi-sm">&mdash;</strong>
+          </div>
+        </div>
+
+        <!-- Search, Status, Project & Database Engine Filters -->
+        <div class="saved-toolbar">
+          <label class="saved-search-wrap">
+            <span class="sr-only">Search saved database configurations</span>
+            <input type="search" id="saved-search-input" autocomplete="off" spellcheck="false" placeholder="Search by SID, VM host, GCS bucket, strategy, or project...">
+          </label>
+          <select id="saved-status-filter" class="saved-filter-select" aria-label="Filter by configuration status">
+            <option value="all">All Statuses</option>
+            <option value="applied">Applied / Active</option>
+            <option value="saved">Saved / Drafts</option>
+            <option value="previewed">Previewed</option>
+          </select>
+          <select id="saved-project-filter" class="saved-filter-select" aria-label="Filter by GCP project">
+            <option value="all">All Projects</option>
+          </select>
+        </div>
+
+        <div id="saved-engine-chips" class="saved-engine-chips" role="group" aria-label="Filter by Database Type"></div>
+
+        <!-- Bulk Action Bar (visible when 1+ databases selected) -->
+        <div id="saved-bulk-bar" class="saved-bulk-bar hidden">
+          <span id="saved-bulk-count" class="saved-bulk-label">0 databases selected</span>
+          <div class="row-actions">
+            <button type="button" id="btn-saved-bulk-export" class="btn btn-secondary btn-sm">Export Selected JSON</button>
+            <button type="button" id="btn-saved-bulk-delete" class="btn btn-danger btn-sm">Delete Selected</button>
+            <button type="button" id="btn-saved-bulk-clear" class="btn btn-ghost btn-sm">Clear Selection</button>
+          </div>
+        </div>
+
+        <!-- Multi-Database Inventory Table / Empty State Container -->
+        <div id="saved-configs-list" class="saved-table-container">
+          <p class="muted-text">No saved database configurations yet. Click <strong>+ Add Database</strong> to configure your first database.</p>
+        </div>
+      </article>
+
+      <!-- SUB-TAB B: 4-Step Guided Database Backup Configuration Wizard -->
+      <article class="card hidden" id="card-configure-wizard" role="tabpanel" aria-labelledby="btn-cfg-subtab-wizard">
+        <div class="card-header">
+          <div>
+            <div class="title-row">
+              <h2 class="card-title" id="cfg-form-heading">Database Backup Configuration Wizard</h2>
+              <span id="cfg-edit-badge" class="badge badge-info hidden">Editing Saved Config</span>
+            </div>
+            <p class="muted-text">Follow the 4 guided steps to configure or update backups across SAP HANA, MaxDB, SAP ASE, Oracle, IBM Db2, and SQL Server.</p>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" id="btn-wizard-back-saved" class="btn btn-ghost btn-sm">&larr; Saved Configurations</button>
+            <label class="inline-select">
+              <span>Quick Preset:</span>
+              <select id="cfg-preset">
+                <option value="">Custom</option>
+                <option value="prod_gold">Production Gold (Daily + Weekly)</option>
+                <option value="prod_compliance_tiered">Compliance Tiered (Daily + Weekly + Monthly)</option>
+                <option value="prod_fast_rto_hybrid">Fast-RTO Hybrid (Weekly Backint + Daily Snapshot)</option>
+                <option value="nonprod_silver">Non-Prod Silver (Daily Snapshot + Log)</option>
+                <option value="all_db_native_disk_gcs">All-DB Native SQL Disk &rarr; GCS &rarr; Purge (Option D)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Horizontal 4-Step Wizard Stepper -->
+        <nav id="cfg-wizard-stepper" class="wizard-stepper" aria-label="Database Backup Wizard Steps">
+          <button type="button" class="wizard-step-btn is-active" data-wiz-step="1" aria-current="step">
+            <span class="wizard-step-num">1</span>
+            <span class="wizard-step-copy">
+              <strong>Target System</strong>
+              <span>Project, Engine &amp; SID</span>
+            </span>
+          </button>
+          <button type="button" class="wizard-step-btn" data-wiz-step="2">
+            <span class="wizard-step-num">2</span>
+            <span class="wizard-step-copy">
+              <strong>Strategy &amp; Storage</strong>
+              <span>Backup Method &amp; GCS</span>
+            </span>
+          </button>
+          <button type="button" class="wizard-step-btn" data-wiz-step="3">
+            <span class="wizard-step-num">3</span>
+            <span class="wizard-step-copy">
+              <strong>Schedules &amp; Alerts</strong>
+              <span>Tiers, Retention &amp; Ops</span>
+            </span>
+          </button>
+          <button type="button" class="wizard-step-btn" data-wiz-step="4">
+            <span class="wizard-step-num">4</span>
+            <span class="wizard-step-copy">
+              <strong>Review, Save &amp; Apply</strong>
+              <span>Validate, Save &amp; Deploy</span>
+            </span>
+          </button>
+        </nav>
+
+        <form id="form-configure" class="wizard-form" novalidate>
+          <!-- ============================================================ -->
+          <!-- WIZARD STEP 1: Target Database System                        -->
+          <!-- ============================================================ -->
+          <div id="cfg-wizard-step-1" class="wizard-step-panel form-grid">
+            <div class="form-divider field-span-full">
+              <span>Step 1 of 4 &mdash; Target Database System</span>
+              <button type="button" id="btn-find-vms" class="btn btn-secondary btn-sm">Auto-Find VMs by SID</button>
+            </div>
+            <label class="field">
+              <span>GCP Project ID *</span>
+              <input type="text" id="cfg-project" value="" autocomplete="off" spellcheck="false" placeholder="e.g. my-sap-prod-project">
+            </label>
+            <label class="field">
+              <span>Database Type *</span>
+              <select id="cfg-db-engine">
+                <option value="hana">SAP HANA</option>
+                <option value="maxdb">SAP MaxDB</option>
+                <option value="ase">SAP ASE (Sybase)</option>
+                <option value="oracle">Oracle Database</option>
+                <option value="db2">IBM Db2</option>
+                <option value="mssql">Microsoft SQL Server</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>SAP SID / DB Identifier *</span>
+              <input type="text" id="cfg-sid" value="" maxlength="3" autocomplete="off" spellcheck="false" placeholder="e.g. HA7, PRD, MDB">
+            </label>
+            <label class="field">
+              <span>Primary VM Hostname (Auto-filled from SID)</span>
+              <input type="text" id="cfg-primary-vm" value="" autocomplete="off" spellcheck="false" placeholder="Leave blank to resolve by SID">
+            </label>
+            <label class="field">
+              <span>Secondary HA VM (Optional)</span>
+              <input type="text" id="cfg-secondary-vm" value="" autocomplete="off" spellcheck="false" placeholder="Leave blank if standalone or auto-resolve">
+            </label>
+            <label class="field">
+              <span>hdbuserstore Key (Local Dev Only)</span>
+              <input type="text" id="cfg-userstore" value="" autocomplete="off" spellcheck="false" placeholder="Unused in Zero-SSH Cloud Mode">
+            </label>
+            <div class="field field-span-full" id="cfg-topology-pill-wrap">
+              <span>Discovered Topology</span>
+              <div id="cfg-topology-summary" class="readonly-pill">Not resolved yet (click Auto-Find VMs by SID or auto-resolves on Validate)</div>
+            </div>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" id="btn-reset-form" class="btn btn-ghost">Reset Wizard</button>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-primary" data-wiz-next="2">Next: Strategy &amp; Storage &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- WIZARD STEP 2: Backup Strategy & Cloud Storage               -->
+          <!-- ============================================================ -->
+          <div id="cfg-wizard-step-2" class="wizard-step-panel form-grid hidden">
+            <div class="form-divider field-span-full">
+              <span>Step 2 of 4 &mdash; Backup Strategy &amp; Primary Cloud Storage Bucket</span>
+            </div>
+
+            <!-- Visual Selectable Strategy Cards (synced with #cfg-strategy) -->
+            <div class="wizard-strategy-grid field-span-full" role="radiogroup" aria-label="Backup Strategy">
+              <button type="button" class="wizard-strategy-card is-active" data-strategy="backint_full_and_log">
+                <span class="scope-badge">Option A &middot; SAP HANA</span>
+                <strong>GCS Backint Full + Log</strong>
+                <p>Streaming Backint full backups and continuous log backups to GCS.</p>
+              </button>
+              <button type="button" class="wizard-strategy-card" data-strategy="hybrid_weekly_backint_daily_snapshot_log">
+                <span class="scope-badge">Option B &middot; SAP HANA</span>
+                <strong>Hybrid Weekly Backint + Daily Snapshot</strong>
+                <p>Fast-RTO daily disk snapshots combined with weekly Backint full + log.</p>
+              </button>
+              <button type="button" class="wizard-strategy-card" data-strategy="daily_snapshot_and_backint_log">
+                <span class="scope-badge">Option C &middot; SAP HANA</span>
+                <strong>Daily Disk Snapshot + Backint Log</strong>
+                <p>Daily HANA data volume snapshots with continuous Backint log backups.</p>
+              </button>
+              <button type="button" class="wizard-strategy-card" data-strategy="native_disk_gcs_purge">
+                <span class="scope-badge">Option D &middot; All 6 DB Engines</span>
+                <strong>Native SQL Disk &rarr; GCS &rarr; Purge</strong>
+                <p>Pre-checks &amp; old disk purge &rarr; native SQL backup &rarr; verified GCS copy &amp; retention purge.</p>
+              </button>
+            </div>
+
+            <label class="field field-span-2">
+              <span>Backup Strategy *</span>
+              <select id="cfg-strategy">
+                <option value="backint_full_and_log">Option A: GCS Backint Full + Continuous Log (SAP HANA)</option>
+                <option value="hybrid_weekly_backint_daily_snapshot_log">Option B: Hybrid — Weekly Backint + Daily HANA Disk Snapshot + Log (SAP HANA)</option>
+                <option value="daily_snapshot_and_backint_log">Option C: Daily HANA Disk Snapshot + Backint Log (SAP HANA)</option>
+                <option value="native_disk_gcs_purge">Option D: Native SQL Disk Backup &rarr; Copy to GCS &rarr; Purge Old Disk Backups (All DB Types)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Primary GCS Bucket *</span>
+              <input type="text" id="cfg-bucket" list="cfg-project-buckets-list" value="" autocomplete="off" spellcheck="false" placeholder="e.g. my-sap-backup-bucket (without gs://)">
+              <datalist id="cfg-project-buckets-list"></datalist>
+            </label>
+            <div id="cfg-project-buckets-wrap" class="catalog-picks field-span-full hidden">
+              <span class="muted-text">Existing GCS buckets in this project (click to select):</span>
+              <div id="cfg-project-buckets-chips" class="chip-row"></div>
+            </div>
+
+            <!-- Option D Local Disk Staging, Pre-Check & Purge Policy -->
+            <div id="wrap-native-disk-policy" class="form-grid field-span-full hidden">
+              <div class="callout callout-info field-span-full">
+                Option D (All DB Types): Action 1 runs disk-space &amp; GCS pre-checks and proactively purges old verified disk backups exceeding the cap &rarr; Action 2 triggers native SQL backup to local disk &rarr; Action 3 copies verified backup files to GCS and enforces local disk retention.
+              </div>
+              <label class="field">
+                <span>Local Disk Staging Directory *</span>
+                <input type="text" id="cfg-staging-dir" value="/backup" autocomplete="off" spellcheck="false" placeholder="e.g. /backup or /hana/backup">
+              </label>
+              <label class="field">
+                <span>Max Verified Backups Kept on Disk (0 = Immediate Purge)</span>
+                <input type="number" id="cfg-disk-retention-count" value="1" min="0" max="30">
+              </label>
+              <label class="field">
+                <span>Disk Space Pre-Check Max Usage (%)</span>
+                <input type="number" id="cfg-max-disk-usage-pct" value="85" min="50" max="95">
+              </label>
+            </div>
+
+            <label class="field">
+              <span>GCS Folder Prefix (Optional)</span>
+              <input type="text" id="cfg-prefix" value="" autocomplete="off" spellcheck="false" placeholder="Default: sap-hana/<project>/<SID>">
+            </label>
+            <label class="field">
+              <span>Bucket Location (if creating)</span>
+              <input type="text" id="cfg-bucket-loc" value="" autocomplete="off" spellcheck="false" placeholder="e.g. us-east4 or US">
+            </label>
+            <label class="field">
+              <span>Primary Storage Class</span>
+              <select id="cfg-bucket-class">
+                <option value="STANDARD">STANDARD</option>
+                <option value="NEARLINE">NEARLINE</option>
+                <option value="COLDLINE">COLDLINE</option>
+                <option value="ARCHIVE">ARCHIVE</option>
+              </select>
+            </label>
+            <label class="field checkbox-field field-span-full">
+              <input type="checkbox" id="cfg-create-bucket">
+              <span>Create missing GCS bucket(s) if not found</span>
+            </label>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" data-wiz-prev="1">&larr; Back: Target System</button>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-save-config-trigger">Save Configuration</button>
+                <button type="button" class="btn btn-primary" data-wiz-next="3">Next: Schedules &amp; Alerts &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- WIZARD STEP 3: Schedules, Retention & Alerting               -->
+          <!-- ============================================================ -->
+          <div id="cfg-wizard-step-3" class="wizard-step-panel form-grid hidden">
+            <div class="form-divider field-span-full">
+              <span>Step 3 of 4 &mdash; Schedule, Retention &amp; Alert Policies</span>
+            </div>
+
+            <div class="tier-matrix field-span-full">
+              <!-- Daily Tier -->
+              <div class="tier-card" id="tier-card-daily">
+                <div class="tier-card-head">
+                  <label class="tier-toggle">
+                    <input type="checkbox" id="tier-daily-enabled" checked>
+                    <span id="label-daily-policy">Daily Policy</span>
+                  </label>
+                  <span class="badge badge-info" id="badge-daily-bkt">Primary Bucket</span>
+                </div>
+                <label class="field">
+                  <span>Daily Backup Time</span>
+                  <input type="time" id="cfg-daily-time" value="02:00">
+                </label>
+                <input type="hidden" id="cfg-daily-cron" value="0 2 * * *">
+                <div class="cron-preview mono" id="cfg-daily-cron-preview">Every day at 02:00 &middot; Cron: 0 2 * * *</div>
+                <label class="field">
+                  <span>Retention (Daily Backups)</span>
+                  <input type="number" id="cfg-daily-ret" value="14" min="0" max="90">
+                </label>
+                <p class="muted-text" id="hint-daily-policy">Uncheck if no daily full backup policy is required.</p>
+              </div>
+
+              <!-- Weekly Tier -->
+              <div class="tier-card" id="tier-card-weekly">
+                <div class="tier-card-head">
+                  <label class="tier-toggle">
+                    <input type="checkbox" id="tier-weekly-enabled" checked>
+                    <span id="label-weekly-policy">Weekly Policy</span>
+                  </label>
+                  <span class="badge badge-neutral" id="badge-weekly-bkt">Same Bucket</span>
+                </div>
+                <div class="schedule-row">
+                  <label class="field">
+                    <span>Day of Week</span>
+                    <select id="cfg-weekly-day">
+                      <option value="0" selected>Sunday</option>
+                      <option value="1">Monday</option>
+                      <option value="2">Tuesday</option>
+                      <option value="3">Wednesday</option>
+                      <option value="4">Thursday</option>
+                      <option value="5">Friday</option>
+                      <option value="6">Saturday</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Backup Time</span>
+                    <input type="time" id="cfg-weekly-time" value="01:00">
+                  </label>
+                </div>
+                <input type="hidden" id="cfg-weekly-cron" value="0 1 * * 0">
+                <div class="cron-preview mono" id="cfg-weekly-cron-preview">Every Sunday at 01:00 &middot; Cron: 0 1 * * 0</div>
+                <label class="field">
+                  <span>Retention (Weekly Backups)</span>
+                  <input type="number" id="cfg-weekly-ret" value="4" min="0" max="52">
+                </label>
+                <label class="field">
+                  <span>Weekly Bucket</span>
+                  <select id="cfg-weekly-bkt-mode">
+                    <option value="same">Same as Primary Bucket</option>
+                    <option value="different">Different GCS Bucket</option>
+                  </select>
+                </label>
+                <label class="field hidden" id="wrap-weekly-bkt">
+                  <span>Dedicated Weekly Bucket Name</span>
+                  <input type="text" id="cfg-weekly-bkt" value="" placeholder="e.g. sap-hana-weekly" spellcheck="false">
+                </label>
+                <label class="field">
+                  <span>Weekly Storage Class</span>
+                  <select id="cfg-weekly-class">
+                    <option value="">Default</option>
+                    <option value="STANDARD">STANDARD</option>
+                    <option value="NEARLINE">NEARLINE</option>
+                    <option value="COLDLINE">COLDLINE</option>
+                    <option value="ARCHIVE">ARCHIVE</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Monthly Tier -->
+              <div class="tier-card is-disabled" id="tier-card-monthly">
+                <div class="tier-card-head">
+                  <label class="tier-toggle">
+                    <input type="checkbox" id="tier-monthly-enabled">
+                    <span id="label-monthly-policy">Monthly Policy</span>
+                  </label>
+                  <span class="badge badge-neutral" id="badge-monthly-bkt">Disabled</span>
+                </div>
+                <div class="schedule-row">
+                  <label class="field">
+                    <span>Day of Month</span>
+                    <select id="cfg-monthly-day" disabled>
+                      <option value="1" selected>1st</option>
+                      <option value="2">2nd</option>
+                      <option value="3">3rd</option>
+                      <option value="4">4th</option>
+                      <option value="5">5th</option>
+                      <option value="6">6th</option>
+                      <option value="7">7th</option>
+                      <option value="8">8th</option>
+                      <option value="9">9th</option>
+                      <option value="10">10th</option>
+                      <option value="11">11th</option>
+                      <option value="12">12th</option>
+                      <option value="13">13th</option>
+                      <option value="14">14th</option>
+                      <option value="15">15th</option>
+                      <option value="16">16th</option>
+                      <option value="17">17th</option>
+                      <option value="18">18th</option>
+                      <option value="19">19th</option>
+                      <option value="20">20th</option>
+                      <option value="21">21st</option>
+                      <option value="22">22nd</option>
+                      <option value="23">23rd</option>
+                      <option value="24">24th</option>
+                      <option value="25">25th</option>
+                      <option value="26">26th</option>
+                      <option value="27">27th</option>
+                      <option value="28">28th</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Backup Time</span>
+                    <input type="time" id="cfg-monthly-time" value="01:00" disabled>
+                  </label>
+                </div>
+                <input type="hidden" id="cfg-monthly-cron" value="0 1 1 * *">
+                <div class="cron-preview mono" id="cfg-monthly-cron-preview">1st of every month at 01:00 &middot; Cron: 0 1 1 * *</div>
+                <label class="field">
+                  <span>Retention (Monthly Backups)</span>
+                  <input type="number" id="cfg-monthly-ret" value="12" min="0" max="120" disabled>
+                </label>
+                <label class="field">
+                  <span>Monthly Bucket</span>
+                  <select id="cfg-monthly-bkt-mode" disabled>
+                    <option value="same">Same as Primary Bucket</option>
+                    <option value="different">Different GCS Bucket</option>
+                  </select>
+                </label>
+                <label class="field hidden" id="wrap-monthly-bkt">
+                  <span>Dedicated Monthly Bucket Name</span>
+                  <input type="text" id="cfg-monthly-bkt" value="" placeholder="e.g. sap-hana-monthly-archive" disabled spellcheck="false">
+                </label>
+                <label class="field">
+                  <span>Monthly Storage Class</span>
+                  <select id="cfg-monthly-class" disabled>
+                    <option value="">Default</option>
+                    <option value="COLDLINE">COLDLINE (Recommended)</option>
+                    <option value="ARCHIVE">ARCHIVE</option>
+                    <option value="NEARLINE">NEARLINE</option>
+                    <option value="STANDARD">STANDARD</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Log Retention (Days &ge; Operational PITR Floor) *</span>
+              <input type="number" id="cfg-log-ret" value="30" min="1" max="3650">
+            </label>
+            <label class="field">
+              <span>Schedule Timezone *</span>
+              <input type="text" id="cfg-timezone" value="UTC" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Scheduler Trigger Target</span>
+              <select id="cfg-scheduler-target">
+                <option value="pubsub">Pub/Sub + VM Listener Service (Recommended)</option>
+                <option value="http_cloud_run">HTTP Cloud Run Endpoint</option>
+              </select>
+            </label>
+            <label class="field field-span-full">
+              <span>Backup Failure Alert Email / Notification Channel</span>
+              <input type="text" id="cfg-alert-channel" value="" placeholder="e.g. sap-ops@example.com or projects/.../notificationChannels/...">
+            </label>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" data-wiz-prev="2">&larr; Back: Strategy &amp; Storage</button>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-save-config-trigger">Save Configuration</button>
+                <button type="button" class="btn btn-primary" data-wiz-next="4">Next: Review, Save &amp; Apply &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- WIZARD STEP 4: Review, Validate, Save & Apply                -->
+          <!-- ============================================================ -->
+          <div id="cfg-wizard-step-4" class="wizard-step-panel form-grid hidden">
+            <div class="form-divider field-span-full">
+              <span>Step 4 of 4 &mdash; Review Configuration, Save &amp; Validate Plan</span>
+            </div>
+
+            <!-- Live Review Summary Grid (rendered dynamically from Steps 1-3) -->
+            <div id="cfg-wizard-review-summary" class="wizard-review-grid field-span-full"></div>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" data-wiz-prev="3">&larr; Back: Schedules &amp; Alerts</button>
+              </div>
+              <div class="row-actions">
+                <button type="button" id="btn-save-config" class="btn btn-secondary btn-save-config-trigger">Save Configuration</button>
+                <button type="button" id="btn-save-and-add-another" class="btn btn-ghost btn-save-config-trigger">Save &amp; Add Another DB</button>
+                <button type="submit" id="btn-validate-plan" class="btn btn-primary">Validate &amp; Preview Backup Plan</button>
+              </div>
+            </div>
+
+            <!-- Plan Review & Configuration Diff Panel -->
+            <div id="plan-review-box" class="result-panel field-span-full hidden"></div>
+          </div>
+        </form>
+      </article>
+
+      <!-- Apply Execution Output -->
+      <article id="card-apply-results" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Configuration Apply Results</h2>
+            <p class="muted-text">Verified status for GCS buckets/lifecycle, Backint, HANA global.ini, Pub/Sub listener, Scheduler, and Alerts.</p>
+          </div>
+        </div>
+        <div id="apply-result-box" class="result-panel"></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: STATUS OF ALL BACKUPS                                     -->
+    <!-- ================================================================ -->
+    <section id="panel-status" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-status">
+      <!-- Compact Fleet Status Query & Auto-Refresh Bar -->
+      <article class="card">
+        <div class="status-query-bar status-query-bar-auto">
+          <label class="field">
+            <span>GCP Project ID</span>
+            <input type="text" id="st-project" value="" autocomplete="off" spellcheck="false" placeholder="e.g. my-sap-prod-project">
+          </label>
+          <label class="field">
+            <span>SAP SID Filter (Default: All)</span>
+            <input type="text" id="st-sid-filter" value="" autocomplete="off" spellcheck="false" placeholder="All SIDs (type to filter)">
+          </label>
+          <label class="field">
+            <span>VM Override (Optional)</span>
+            <input type="text" id="st-vm" value="" autocomplete="off" spellcheck="false" placeholder="Auto-resolved by SID">
+          </label>
+          <label class="field">
+            <span>hdbuserstore Key</span>
+            <input type="text" id="st-userstore" value="" autocomplete="off" spellcheck="false" placeholder="Auto">
+          </label>
+          <label class="field">
+            <span>Auto-Refresh</span>
+            <select id="st-auto-refresh" aria-label="Backup Status Auto-Refresh Interval">
+              <option value="0">Off</option>
+              <option value="30">Every 30s</option>
+              <option value="60" selected>Every 60s</option>
+              <option value="120">Every 2m</option>
+              <option value="300">Every 5m</option>
+            </select>
+          </label>
+          <div class="status-query-actions">
+            <button type="button" id="btn-refresh-status" class="btn btn-primary">Refresh Status</button>
+          </div>
+        </div>
+        <div class="autorefresh-bar">
+          <span id="st-auto-refresh-meta" class="autorefresh-pill">Auto-refresh: Every 60s (active while on Backup Status tab)</span>
+        </div>
+      </article>
+
+      <!-- KPI Summary Strip -->
+      <div class="kpi-grid">
+        <article class="card kpi-card">
+          <span class="kpi-label">SAP HANA SIDs</span>
+          <strong class="kpi-value" id="kpi-sids">&mdash;</strong>
+          <span class="kpi-meta" id="kpi-sids-meta">Click Refresh Status to scan</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Databases Tracked</span>
+          <strong class="kpi-value" id="kpi-dbs">&mdash;</strong>
+          <span class="kpi-meta" id="kpi-dbs-meta">SYSTEMDB + all tenant DBs</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Cluster Health</span>
+          <strong class="kpi-value" id="kpi-health">&mdash;</strong>
+          <span class="kpi-meta" id="kpi-health-meta">HSR active primary status</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Recorded Backup Failures</span>
+          <strong class="kpi-value" id="kpi-failures">&mdash;</strong>
+          <span class="kpi-meta" id="kpi-failures-meta">Full &amp; log failure history</span>
+        </article>
+      </div>
+
+      <!-- All-Databases Backup Status Table -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">All-Databases Backup Status</h2>
+            <p class="muted-text" id="status-checked-at">Shows SYSTEMDB and every tenant database across all discovered SIDs.</p>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" id="btn-trigger-all" class="btn btn-secondary" disabled>Trigger Sequential Backup (ALL)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SID / Database</th>
+                <th>Database Type</th>
+                <th>Primary Node</th>
+                <th>Latest Successful Full</th>
+                <th>Latest Successful Log</th>
+                <th>Last Full Failed (30d)</th>
+                <th>Last Log Failed (30d)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="db-status-tbody">
+              <tr>
+                <td colspan="8" class="empty-cell">
+                  No backup status loaded yet. Click <strong>Refresh Status</strong> to query SYSTEMDB and all tenant databases.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- On-Demand Trigger Output (Shown When Backup Is Triggered) -->
+      <article id="card-trigger-output" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">On-Demand Backup Execution Output</h2>
+            <p class="muted-text">Per-database sequential execution status on the live verified active PRIMARY.</p>
+          </div>
+        </div>
+        <div id="trigger-output-container" class="stack-list"></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: RESTORE & RECOVERY                                        -->
+    <!-- ================================================================ -->
+    <section id="panel-restore" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-restore">
+      <!-- Setup Form Card (hidden once Validate Plan is clicked) -->
+      <article id="restore-setup-card" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Restore &amp; Point-in-Time Recovery Wizard</h2>
+            <p class="muted-text">Follow the 4 guided steps to pick recovery mode, target system, auto-identified latest snapshots or PITR point, and validate your execution plan.</p>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" id="btn-restore-refresh-archives" class="btn btn-ghost btn-sm">
+              <span>Archived Recoveries</span>
+              <span id="restore-archives-badge" class="badge badge-neutral">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="restore-last-archived-banner" class="hidden"></div>
+
+        <!-- Horizontal 4-Step Restore Wizard Stepper -->
+        <nav id="res-wizard-stepper" class="wizard-stepper" aria-label="Restore &amp; Recovery Wizard Steps">
+          <button type="button" class="wizard-step-btn is-active" data-res-wiz-step="1" aria-current="step">
+            <span class="wizard-step-num">1</span>
+            <span class="wizard-step-copy">
+              <strong>Recovery Mode</strong>
+              <span>Scope, Execution &amp; Source</span>
+            </span>
+          </button>
+          <button type="button" class="wizard-step-btn" data-res-wiz-step="2">
+            <span class="wizard-step-num">2</span>
+            <span class="wizard-step-copy">
+              <strong>Source &amp; Target</strong>
+              <span>Project, SID, VMs &amp; HA</span>
+            </span>
+          </button>
+          <button type="button" class="wizard-step-btn" data-res-wiz-step="3">
+            <span class="wizard-step-num">3</span>
+            <span class="wizard-step-copy">
+              <strong>Backup &amp; Point</strong>
+              <span>Latest Snapshot / PITR</span>
+            </span>
+          </button>
+          <button type="button" class="wizard-step-btn" data-res-wiz-step="4">
+            <span class="wizard-step-num">4</span>
+            <span class="wizard-step-copy">
+              <strong>Review &amp; Validate</strong>
+              <span>Summary &amp; Validate Plan</span>
+            </span>
+          </button>
+        </nav>
+
+        <form id="form-restore" class="wizard-form" novalidate>
+          <!-- ============================================================ -->
+          <!-- RESTORE WIZARD STEP 1: Scope, Execution Mode & Backup Source -->
+          <!-- ============================================================ -->
+          <div id="res-wizard-step-1" class="wizard-step-panel form-grid">
+            <div class="form-divider field-span-full">
+              <span>Step 1 of 4 &mdash; Recovery Scope, Execution Mode &amp; Backup Source</span>
+            </div>
+
+            <div class="scope-grid field-span-full" role="radiogroup" aria-label="Restore Scope">
+              <button type="button" id="scope-btn-db" class="scope-card is-active" data-scope="db_only">
+                <span class="scope-badge">Database Only</span>
+                <strong>SAP HANA DB Restore / PITR</strong>
+                <p>Recover SYSTEMDB and tenant databases via Backint or Disk Snapshot onto an existing VM.</p>
+              </button>
+              <button type="button" id="scope-btn-vmdb" class="scope-card" data-scope="vm_and_db">
+                <span class="scope-badge">VM + Database</span>
+                <strong>VM First &rarr; HANA DB Second</strong>
+                <p>Restore/recover the GCE VM first, verify SAP agent &amp; mounts, then recover the HANA database.</p>
+              </button>
+            </div>
+
+            <div class="scope-grid field-span-full" role="radiogroup" aria-label="Recovery Execution Mode">
+              <button type="button" id="mode-btn-automated" class="scope-card is-active" data-exec-mode="automated">
+                <span class="scope-badge">Automated Recovery (Zero-SSH Tool)</span>
+                <strong>Execute Automatically via Tool</strong>
+                <p>Runs pre-flight checks, Pacemaker maintenance &amp; Secondary HSR handoff (HA), Backint or Disk Snapshot recovery, post-restore full backup, and live log streaming automatically after confirmation.</p>
+              </button>
+              <button type="button" id="mode-btn-manual" class="scope-card" data-exec-mode="manual">
+                <span class="scope-badge">Manual Recovery (Runbook Only)</span>
+                <strong>Perform Manual Recovery</strong>
+                <p>Generates validated phased Backint or Agent for SAP <code>hanadiskrestore</code> commands with per-step Execute Command and copy-ready runbook controls.</p>
+              </button>
+            </div>
+
+            <div class="scope-grid field-span-full" role="radiogroup" aria-label="Recovery Backup Source">
+              <button type="button" id="src-btn-backint" class="scope-card is-active" data-restore-src="backint">
+                <span class="scope-badge">GCS Backint Catalog</span>
+                <strong>Restore via Backint</strong>
+                <p>Recover Tenant DB or Full System (SYSTEMDB + Tenant) directly from GCS Backint data &amp; log backups.</p>
+              </button>
+              <button type="button" id="src-btn-snapshot" class="scope-card" data-restore-src="disk_snapshot">
+                <span class="scope-badge">Agent for SAP hanadiskrestore</span>
+                <strong>Restore via Disk Snapshot (+ Optional Backint Logs)</strong>
+                <p>Automatically identifies the latest <code>/hana/data</code> snapshots for your SAP system &amp; SID and runs <code>hanadiskrestore</code> + <code>RECOVER ... USING SNAPSHOT</code>.</p>
+              </button>
+            </div>
+
+            <label class="field field-span-full" id="wrap-res-vm-mode">
+              <span>VM Mode (for VM + DB)</span>
+              <select id="res-vm-mode" disabled>
+                <option value="not_applicable">Not Applicable (DB Only)</option>
+                <option value="restore">VM Restore (Snapshot)</option>
+                <option value="recovery">VM Recovery</option>
+              </select>
+            </label>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions"></div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-primary" data-res-wiz-next="2">Next: Source &amp; Target Systems &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- RESTORE WIZARD STEP 2: Source & Target Systems & Topology    -->
+          <!-- ============================================================ -->
+          <div id="res-wizard-step-2" class="wizard-step-panel form-grid hidden">
+            <div class="form-divider field-span-full">
+              <span>Step 2 of 4 &mdash; Source &amp; Target SAP Systems &amp; Cluster Topology</span>
+            </div>
+
+            <div id="res-saved-system-picks" class="catalog-picks field-span-full hidden">
+              <div class="info-row-top">
+                <span class="muted-text">Quick-select a configured / discovered SAP system (Default: All SIDs):</span>
+                <input type="text" id="res-saved-sid-filter" class="aihub-sid-input" maxlength="10" placeholder="All SIDs (filter)" aria-label="Filter saved SAP systems by SID" spellcheck="false">
+              </div>
+              <div id="res-saved-system-chips" class="chip-row"></div>
+            </div>
+
+            <div class="form-divider field-span-full">
+              <span>Source System (Backup Origin)</span>
+              <button type="button" id="btn-resolve-src-vm" class="btn btn-ghost btn-sm">Find Source VM by SID</button>
+            </div>
+            <label class="field">
+              <span>Source GCP Project *</span>
+              <input type="text" id="res-src-project" value="" required spellcheck="false" placeholder="e.g. my-sap-prod-project">
+            </label>
+            <label class="field">
+              <span>Source SAP SID *</span>
+              <input type="text" id="res-src-sid" value="" maxlength="3" required spellcheck="false" placeholder="e.g. PRD">
+            </label>
+            <label class="field">
+              <span>Source VM Hostname</span>
+              <input type="text" id="res-src-vm" value="" placeholder="Auto-resolve from SID or enter" spellcheck="false">
+            </label>
+
+            <div class="form-divider field-span-full">
+              <span>Target System (Recovery Destination)</span>
+              <div class="row-actions">
+                <button type="button" id="btn-resolve-tgt-vm" class="btn btn-ghost btn-sm">Find Target VM by SID</button>
+                <button type="button" id="btn-copy-src-target" class="btn btn-ghost btn-sm">Copy Source &rarr; Target</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>Target GCP Project *</span>
+              <input type="text" id="res-tgt-project" value="" required spellcheck="false" placeholder="e.g. my-sap-prod-project">
+            </label>
+            <label class="field">
+              <span>Target SAP SID *</span>
+              <input type="text" id="res-tgt-sid" value="" maxlength="3" required spellcheck="false" placeholder="e.g. PRD">
+            </label>
+            <label class="field">
+              <span>Target VM Hostname</span>
+              <input type="text" id="res-tgt-vm" value="" placeholder="Auto-resolve from SID or enter" spellcheck="false">
+            </label>
+
+            <div class="form-divider field-span-full">
+              <span>Target Cluster Topology</span>
+            </div>
+            <label class="field">
+              <span>Target Architecture</span>
+              <select id="res-deployment-type">
+                <option value="auto" selected>Auto-Detect (Standalone vs. HSR + Pacemaker)</option>
+                <option value="ha_hsr_pacemaker">HSR + Pacemaker HA Cluster</option>
+                <option value="standalone">Standalone SAP HANA Host</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>OS Distribution (HA Cluster)</span>
+              <select id="res-os-distro">
+                <option value="sles" selected>SLES for SAP (crm)</option>
+                <option value="rhel">RHEL for SAP (pcs)</option>
+              </select>
+            </label>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" data-res-wiz-prev="1">&larr; Back: Recovery Mode</button>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-primary" data-res-wiz-next="3">Next: Backup &amp; Recovery Point &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- RESTORE WIZARD STEP 3: Backup Selection & Recovery Point     -->
+          <!-- ============================================================ -->
+          <div id="res-wizard-step-3" class="wizard-step-panel form-grid hidden">
+            <div class="form-divider field-span-full">
+              <span id="res-method-divider-title">Step 3 of 4 &mdash; Backup Selection &amp; Recovery Point</span>
+              <button type="button" id="btn-refresh-sid-snapshots" class="btn btn-ghost btn-sm hidden">Auto-Identify Latest Snapshots</button>
+            </div>
+
+            <!-- Disk Snapshot Recovery Parameters (Agent for SAP hanadiskrestore) -->
+            <div id="wrap-res-disk-snapshot-fields" class="form-grid field-span-full hidden">
+              <!-- Auto-Identified System & SID Latest Snapshot Summary -->
+              <div id="res-sid-snapshot-summary" class="res-snap-summary field-span-full hidden"></div>
+
+              <div id="res-project-snapshots-wrap" class="catalog-picks field-span-full hidden">
+                <span id="res-matched-snapshots-label" class="muted-text">Latest Snapshots Identified for this System &amp; SID (click to select):</span>
+                <div id="res-project-snapshots-chips" class="chip-row"></div>
+              </div>
+
+              <div id="res-other-snapshots-wrap" class="res-snap-other-wrap field-span-full hidden">
+                <button type="button" id="btn-toggle-other-snapshots" class="btn btn-ghost btn-xs">Show other project snapshots (0)</button>
+                <div id="res-other-snapshots-chips" class="chip-row hidden"></div>
+              </div>
+
+              <label class="field field-span-2">
+                <span>Source GCE Disk Snapshot Name *</span>
+                <input type="text" id="res-snapshot-name" list="res-snapshots-datalist" value="" autocomplete="off" spellcheck="false" placeholder="Auto-filled with latest SID snapshot (or type 'latest')">
+                <datalist id="res-snapshots-datalist"></datalist>
+              </label>
+              <label class="field">
+                <span>Snapshot Group Name (Multi-Disk Optional)</span>
+                <input type="text" id="res-snapshot-group" value="" autocomplete="off" spellcheck="false" placeholder="Leave blank for single-disk snapshot">
+              </label>
+              <label class="field">
+                <span>Current /hana/data Disk Name (Auto-detected if blank)</span>
+                <input type="text" id="res-data-disk" value="" autocomplete="off" spellcheck="false" placeholder="Auto-detected by Agent v3.4+ / Compute API">
+              </label>
+              <label class="field">
+                <span>New Restored Disk Name (Optional)</span>
+                <input type="text" id="res-new-disk-name" value="" autocomplete="off" spellcheck="false" placeholder="Auto-generated if blank">
+              </label>
+              <label class="field">
+                <span>New Disk Type (Optional)</span>
+                <select id="res-new-disk-type">
+                  <option value="">Same as source disk (default)</option>
+                  <option value="pd-ssd">pd-ssd</option>
+                  <option value="pd-balanced">pd-balanced</option>
+                  <option value="pd-extreme">pd-extreme</option>
+                  <option value="hyperdisk-balanced">hyperdisk-balanced</option>
+                  <option value="hyperdisk-extreme">hyperdisk-extreme</option>
+                </select>
+              </label>
+              <div class="callout callout-info field-span-full">
+                Official Agent for SAP Disk Snapshot Recovery (<code>hanadiskrestore</code>): stops HANA, unmounts &amp; detaches the current <code>/hana/data</code> disk, creates &amp; attaches a new disk from the GCE snapshot, mounts <code>/hana/data</code>, then recovers SYSTEMDB &amp; Tenant DB via <code>USING SNAPSHOT</code> (+ optional Backint log PITR).
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Restore Target Scope</span>
+              <select id="res-target-type">
+                <option value="tenant_only" selected>Option 1: Tenant DB Only (Most Common)</option>
+                <option value="full_system">Option 2: Full System (SYSTEMDB First + Tenant DB)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Target Tenant DB</span>
+              <input type="text" id="res-tenant-db" value="" placeholder="Defaults to Target SID" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Recovery Method</span>
+              <select id="res-recovery-method">
+                <option value="pitr" selected>Point-in-Time Recovery (PITR via Backint Logs)</option>
+                <option value="most_recent">Most Recent State (2099-12-31 23:59:59)</option>
+                <option value="specific_backup_id">Specific Backup ID Only (CLEAR LOG)</option>
+                <option value="snapshot_point" class="hidden">Exact Snapshot Point Only (USING SNAPSHOT CLEAR LOG)</option>
+              </select>
+            </label>
+            <label class="field hidden" id="wrap-res-backup-id">
+              <span>Specific HANA Backup ID *</span>
+              <input type="text" id="res-backup-id" value="" placeholder="e.g. 1796359767440" spellcheck="false">
+            </label>
+            <label class="field" id="wrap-res-timestamp">
+              <span>Recovery Timestamp (UTC)</span>
+              <input type="text" id="res-timestamp" value="" placeholder="YYYY-MM-DD HH:MM:SS UTC" spellcheck="false">
+            </label>
+
+            <div id="restore-catalog-picks" class="catalog-picks field-span-full hidden">
+              <span class="muted-text">Quick-fill recovery timestamp from Tab 2 backup catalog:</span>
+              <div id="restore-catalog-chips" class="chip-row"></div>
+            </div>
+
+            <div class="form-divider field-span-full">
+              <span>Custom Pre-Restore &amp; Post-Restore Hook Scripts (Optional &middot; Zero-SSH)</span>
+            </div>
+            <div id="res-hooks-picker-wrap" class="field-span-full"></div>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" data-res-wiz-prev="2">&larr; Back: Source &amp; Target</button>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-primary" data-res-wiz-next="4">Next: Review &amp; Validate &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- RESTORE WIZARD STEP 4: Review Summary & Validate Plan        -->
+          <!-- ============================================================ -->
+          <div id="res-wizard-step-4" class="wizard-step-panel form-grid hidden">
+            <div class="form-divider field-span-full">
+              <span>Step 4 of 4 &mdash; Review Recovery Parameters &amp; Validate Plan</span>
+            </div>
+
+            <!-- Live Review Summary Grid (rendered dynamically from Steps 1-3) -->
+            <div id="res-wizard-review-grid" class="wizard-review-grid field-span-full"></div>
+
+            <div class="callout callout-info field-span-full">
+              <strong>Zero-Mutation Plan Validation:</strong> Clicking <strong>Validate Plan</strong> checks prerequisites and generates your ordered recovery checklist without making any live changes. Destructive execution still requires explicit Target SID confirmation on the next screen.
+            </div>
+
+            <div class="wizard-nav field-span-full">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" data-res-wiz-prev="3">&larr; Back: Backup &amp; Point</button>
+              </div>
+              <div class="row-actions">
+                <button type="submit" id="btn-validate-restore" class="btn btn-primary">Validate Plan</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </article>
+
+      <!-- Focused Plan & Step-by-Step Recovery Workspace (ONLY visible after Validate Plan) -->
+      <article id="restore-workspace-card" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 id="restore-workspace-title" class="card-title">Validated Recovery Plan &amp; Step-by-Step Execution</h2>
+            <p id="restore-workspace-subtitle" class="muted-text">Review the validated plan and execute step by step. Completed recoveries (Succeeded or Failed) are automatically archived to Cloud Logging.</p>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" id="btn-restore-back-to-form" class="btn btn-ghost btn-sm">&larr; Edit Parameters / New Recovery</button>
+          </div>
+        </div>
+        <div id="restore-live-progress" class="result-panel restore-panel-flush hidden"></div>
+        <div id="restore-result-box" class="result-panel restore-panel-flush hidden"></div>
+      </article>
+
+      <!-- Complete Archived Recovery Screen Viewer (opens automatically upon SUCCEEDED/FAILED archive or when viewing any past archive) -->
+      <article id="restore-archive-detail-card" class="card restore-archive-detail-card hidden">
+        <div id="restore-archive-detail-body" class="stack-list"></div>
+      </article>
+
+      <!-- Archived Recoveries Collapsible Bar (Cloud Logging sap_restore_archives) -->
+      <article id="restore-archives-card" class="card collapsible-card">
+        <button type="button" id="btn-restore-archives-toggle" class="collapsible-bar-trigger" aria-expanded="false" aria-controls="restore-archives-body">
+          <div class="collapsible-bar-left">
+            <svg class="ui-icon collapsible-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="collapsible-bar-copy">
+              <div class="title-row">
+                <h2 class="card-title">Archived Recovery Runs (Succeeded &amp; Failed)</h2>
+                <span id="restore-archives-bar-badge" class="badge badge-neutral">0</span>
+                <span id="restore-archives-summary-pill" class="badge badge-info hidden"></span>
+              </div>
+              <p id="restore-archives-meta" class="muted-text">Every completed recovery screen is automatically archived in Cloud Logging for full operational audit and traceability.</p>
+            </div>
+          </div>
+          <span id="restore-archives-toggle-label" class="collapsible-toggle-hint">Expand</span>
+        </button>
+
+        <div id="restore-archives-body" class="collapsible-body hidden">
+          <div class="collapsible-toolbar">
+            <div class="row-actions">
+              <input type="text" id="restore-archive-filter-sid" class="aihub-sid-input" maxlength="10" placeholder="All SIDs (filter)" aria-label="Filter archived recoveries by SID" spellcheck="false">
+              <select id="restore-archive-filter-outcome" class="archive-select" aria-label="Filter archived recoveries by outcome">
+                <option value="">All Outcomes</option>
+                <option value="succeeded">Succeeded Only</option>
+                <option value="failed">Failed Only</option>
+              </select>
+            </div>
+            <div class="row-actions">
+              <button type="button" id="btn-restore-archives-reload" class="btn btn-ghost btn-sm">Refresh Archives</button>
+              <a id="link-restore-archives-cloud-logging" class="btn btn-ghost btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Open in Cloud Logging</a>
+            </div>
+          </div>
+          <div id="restore-archives-list" class="stack-list">
+            <p class="muted-text">No archived recovery runs yet. Completed automated or step-by-step recoveries (Succeeded or Failed) are archived here automatically.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: AI-NATIVE FAILURE RCA & REAL-WORLD SCENARIO PLAYBOOKS -->
+    <!-- ================================================================ -->
+    <section id="panel-rca" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-rca">
+      <!-- Slim Workspace Mode Bar + Live Fleet Scan Controls -->
+      <article class="card rca-command-card">
+        <div class="rca-command-top">
+          <div class="subtab-bar rca-mode-tabs" role="tablist" aria-label="Failure RCA Workspace Views">
+            <button type="button" id="btn-rca-mode-workbench" class="subtab-btn is-active" data-rca-mode="workbench" role="tab" aria-selected="true">
+              <span>1. Live Incident Workbench</span>
+            </button>
+            <button type="button" id="btn-rca-mode-analyzer" class="subtab-btn" data-rca-mode="analyzer" role="tab" aria-selected="false">
+              <span>2. External Alert / Log Analyzer</span>
+            </button>
+          </div>
+          <div class="rca-command-controls">
+            <label class="rca-inline-field">
+              <span class="sr-only">SAP SID Filter</span>
+              <input type="text" id="rca-sid-filter" value="" autocomplete="off" spellcheck="false" placeholder="All SIDs (type to filter)">
+            </label>
+            <label class="rca-inline-field">
+              <span class="sr-only">Auto-Refresh Interval</span>
+              <select id="rca-auto-refresh" aria-label="Failure RCA Auto-Refresh Interval">
+                <option value="0">Refresh: Off</option>
+                <option value="30">Refresh: 30s</option>
+                <option value="60" selected>Refresh: 60s</option>
+                <option value="120">Refresh: 2m</option>
+                <option value="300">Refresh: 5m</option>
+              </select>
+            </label>
+            <button type="button" id="btn-scan-rca" class="btn btn-primary btn-sm">Scan Live Fleet</button>
+          </div>
+        </div>
+
+        <div class="autorefresh-bar rca-command-meta">
+          <span id="rca-auto-refresh-meta" class="autorefresh-pill">Auto-refresh: Every 60s (active while on Failure RCA tab)</span>
+          <span id="rca-checked-at" class="muted-text">Correlates multi-engine DB telemetry, Option D worker jobs, restore archives, console audit logs, and live GCS posture.</span>
+          <details class="rca-scope-details">
+            <summary>Scope Overrides</summary>
+            <div class="rca-scope-grid">
+              <label class="field">
+                <span>GCP Project ID</span>
+                <input type="text" id="rca-project" value="" autocomplete="off" spellcheck="false" placeholder="e.g. my-sap-prod-project">
+              </label>
+              <label class="field">
+                <span>VM Override (Optional)</span>
+                <input type="text" id="rca-vm" value="" autocomplete="off" spellcheck="false" placeholder="Auto-resolved by SID">
+              </label>
+              <label class="field">
+                <span>Legacy Key Override (Optional)</span>
+                <input type="text" id="rca-userstore" value="" autocomplete="off" spellcheck="false" placeholder="Zero-SSH Secret Mgr (Auto)">
+              </label>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- MODE 1: LIVE INCIDENT WORKBENCH -->
+      <div id="rca-mode-workbench" class="rca-mode-panel">
+        <!-- Operational Risk & AI Verification KPI Strip -->
+        <div class="kpi-grid">
+          <article class="card kpi-card">
+            <span class="kpi-label">Databases Scanned</span>
+            <strong class="kpi-value" id="rca-kpi-dbs">&mdash;</strong>
+            <span class="kpi-meta" id="rca-kpi-dbs-meta">All discovered SAP &amp; DB engines</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Active Unresolved</span>
+            <strong class="kpi-value" id="rca-kpi-active">&mdash;</strong>
+            <span class="kpi-meta" id="rca-kpi-active-meta">Latest backup or restore failing</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Failed Incidents (10d)</span>
+            <strong class="kpi-value" id="rca-kpi-failed">&mdash;</strong>
+            <span class="kpi-meta" id="rca-kpi-failed-meta">Failed/Error only · Older auto-archived</span>
+          </article>
+          <article class="card kpi-card">
+            <span class="kpi-label">Max RPO / Risk Posture</span>
+            <strong class="kpi-value" id="rca-kpi-severity">&mdash;</strong>
+            <span class="kpi-meta" id="rca-kpi-severity-meta">Severity &amp; disk pressure</span>
+          </article>
+        </div>
+
+        <!-- Fleet-Wide Cross-SID LLM Pattern Synthesis Banner -->
+        <article id="rca-fleet-synthesis-banner" class="card rca-synthesis-banner hidden">
+          <div class="rca-synthesis-head">
+            <div class="title-row">
+              <span class="badge badge-info">AI Fleet Synthesis</span>
+              <strong id="rca-synthesis-headline">Synthesizing cross-SID failure patterns...</strong>
+              <span id="rca-synthesis-shared-badge" class="badge badge-warn hidden">Shared Cause Detected</span>
+            </div>
+            <div class="row-actions">
+              <span id="rca-synthesis-model" class="cell-sub mono"></span>
+              <button type="button" id="btn-rca-synthesis-dismiss" class="btn btn-ghost btn-xs" aria-label="Dismiss AI Fleet Synthesis">Dismiss</button>
+            </div>
+          </div>
+          <p id="rca-synthesis-brief" class="muted-text"></p>
+          <div id="rca-synthesis-clusters" class="chip-row"></div>
+        </article>
+
+        <!-- Master-Detail AI Investigation Workbench -->
+        <div class="rca-workbench-grid">
+          <!-- Left Rail: Severity-Ranked Incident Queue -->
+          <aside class="card rca-queue-panel">
+            <div class="rca-queue-head">
+              <div>
+                <h2 class="card-title">Failed Incidents (Last 10d)</h2>
+                <p class="muted-text" id="rca-queue-meta">Failed/Error incidents only. Incidents older than 10 days or recovered are auto-archived to Past RCA Memory.</p>
+              </div>
+              <div class="rca-queue-filters" role="group" aria-label="Filter incidents">
+                <button type="button" id="btn-rca-filter-all" class="btn btn-primary btn-xs">All Failed</button>
+                <button type="button" id="btn-rca-filter-backup" class="btn btn-ghost btn-xs">Backups</button>
+                <button type="button" id="btn-rca-filter-restore" class="btn btn-ghost btn-xs">Restores</button>
+              </div>
+            </div>
+
+            <div id="rca-failed-list" class="rca-queue-list">
+              <p class="muted-text">Click <strong>Scan Live Fleet</strong> to detect failed backups and failed restores, or switch to <strong>External Alert / Log Analyzer</strong> to paste a log snippet.</p>
+            </div>
+
+            <div class="rca-queue-footer rca-queue-footer-actions">
+              <button type="button" id="btn-rca-open-manual" class="btn btn-ghost btn-sm rca-full-btn">+ Paste External Alert / Raw Log</button>
+            </div>
+          </aside>
+
+          <!-- Right Canvas: Focused AI Investigation Workbench -->
+          <article class="card rca-detail-panel">
+            <!-- Selected Incident Header -->
+            <div id="rca-workbench-header" class="rca-workbench-header">
+              <div>
+                <h2 class="card-title">AI Failure Investigation Workbench</h2>
+                <p class="muted-text">Select a live failure from the Incident Queue or paste an external alert to inspect causal timeline, hypotheses, and Zero-SSH remediation.</p>
+              </div>
+            </div>
+
+            <!-- 4 Focused Sub-Views inside Selected Incident -->
+            <div class="rca-subtabs" role="tablist" aria-label="Failure Investigation Views">
+              <button type="button" id="rca-subtab-diagnosis" class="rca-subtab-btn is-active" data-subtab="diagnosis" role="tab" aria-selected="true">1. Root Cause &amp; Fix</button>
+              <button type="button" id="rca-subtab-evidence" class="rca-subtab-btn" data-subtab="evidence" role="tab" aria-selected="false">2. Evidence &amp; Logs</button>
+              <button type="button" id="rca-subtab-chat" class="rca-subtab-btn" data-subtab="chat" role="tab" aria-selected="false">3. Ask AI</button>
+              <button type="button" id="rca-subtab-archive" class="rca-subtab-btn" data-subtab="archive" role="tab" aria-selected="false">
+                <span>4. Archived RCAs</span>
+                <span id="rca-archives-badge" class="badge badge-neutral">0</span>
+              </button>
+            </div>
+
+            <!-- Sub-View 1: Structured AI Diagnosis, Verification Trace, Timeline, Hypotheses & Actions -->
+            <div id="rca-view-diagnosis" class="rca-subview">
+              <p class="muted-text">No incident selected yet. Scan live fleet failures or paste an external alert to inspect automated verification probes, causal timeline, confirmed vs. ruled-out hypotheses, and Zero-SSH remediation cards.</p>
+            </div>
+
+            <!-- Sub-View 2: Correlated Multi-Stream Evidence [E1..En] & Expanded Raw DB Trace Logs -->
+            <div id="rca-view-evidence" class="rca-subview hidden">
+              <p class="muted-text">Select an incident to view numbered multi-stream evidence (`M_BACKUP_CATALOG`, DB trace logs, `sap_backup_jobs`, `sap_backup_console_audit`, `sap_restore_archives`, and GCP audit logs).</p>
+            </div>
+
+            <!-- Sub-View 3: Grounded Interactive AI Investigator (preserves #card-ai-pilot & #form-ai-pilot) -->
+            <div id="rca-view-chat" class="rca-subview hidden">
+              <div id="card-ai-pilot" class="ai-pilot-embedded">
+                <div class="card-header">
+                  <div>
+                    <div class="title-row">
+                      <h3 class="card-title">Gemini AI Investigator &mdash; Grounded Incident Q&amp;A</h3>
+                      <span id="ai-pilot-model" class="badge badge-info">Gemini</span>
+                    </div>
+                    <p class="muted-text" id="ai-pilot-target">Grounded in the selected incident's verification probes, numbered [E1..En] evidence, Zero-SSH posture, and similar archived RCAs.</p>
+                  </div>
+                  <div class="card-header-actions">
+                    <button type="button" id="btn-ai-pilot-reset" class="btn btn-ghost btn-sm" disabled>Reset Chat</button>
+                  </div>
+                </div>
+
+                <div id="ai-pilot-chips" class="chip-row ai-pilot-chips">
+                  <button type="button" class="chip-btn ai-chip" data-prompt="Explain the exact root cause citing numbered [E#] evidence and verification probe findings.">Deep Root Cause [E#]</button>
+                  <button type="button" class="chip-btn ai-chip" data-prompt="What is the PITR / RPO exposure if the next scheduled backup is delayed?">RPO &amp; PITR Exposure</button>
+                  <button type="button" class="chip-btn ai-chip" data-prompt="Recommend safe Zero-SSH remediation steps and whether it is safe to retry right now.">Zero-SSH Fix &amp; Retry</button>
+                  <button type="button" class="chip-btn ai-chip" data-prompt="Draft a concise stakeholder / CAB incident update with root cause and next steps.">Draft CAB Update</button>
+                </div>
+
+                <div id="ai-pilot-messages" class="ai-pilot-messages">
+                  <p class="muted-text">Select a failed backup from the queue to start a grounded Q&amp;A session.</p>
+                </div>
+
+                <form id="form-ai-pilot" class="ai-pilot-form">
+                  <input type="text" id="ai-pilot-input" placeholder="Ask Gemini AI Investigator a follow-up or what-if question..." maxlength="1500" autocomplete="off" disabled>
+                  <button type="submit" id="btn-ai-pilot-send" class="btn btn-primary" disabled>Ask Gemini</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Sub-View 4: Institutional Memory (Similar Past RCAs + Cloud Logging sap_rca_archives) -->
+            <div id="rca-view-archive" class="rca-subview hidden">
+              <div id="rca-similar-matches" class="stack-list"></div>
+              <div class="rca-archive-library-head">
+                <div>
+                  <h3 class="card-title">Archived Failure RCAs (Cloud Logging `sap_rca_archives`)</h3>
+                  <p id="rca-archives-meta" class="muted-text">Resolved and triaged RCAs persisted for institutional memory and similarity matching.</p>
+                </div>
+                <div class="row-actions">
+                  <input type="text" id="rca-archive-filter-sid" class="aihub-sid-input" maxlength="10" placeholder="All SIDs (filter)" aria-label="Filter archived RCAs by SID" spellcheck="false">
+                  <select id="rca-archive-filter-status" class="archive-select" aria-label="Filter RCA archives by resolution status">
+                    <option value="">All Statuses</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="mitigated">Mitigated</option>
+                    <option value="intentional">Intentional</option>
+                    <option value="open">Open</option>
+                  </select>
+                  <button type="button" id="btn-rca-archives-reload" class="btn btn-ghost btn-sm">Refresh</button>
+                  <a id="link-rca-archives-cloud-logging" class="btn btn-ghost btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Cloud Logging</a>
+                </div>
+              </div>
+              <div id="rca-archives-list" class="stack-list">
+                <p class="muted-text">No archived RCAs yet. Click <strong>Archive RCA</strong> on any investigated incident to store its verified diagnosis and resolution note.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Guided Retry & Zero-SSH Action Execution Output -->
+        <article id="card-rca-retry-output" class="card hidden">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Guided Retry &amp; Zero-SSH Action Output</h2>
+              <p class="muted-text">Dispatched over Zero-SSH Pub/Sub allow-list on the live verified active PRIMARY node and audited in Cloud Logging.</p>
+            </div>
+          </div>
+          <div id="rca-retry-output-container" class="stack-list"></div>
+        </article>
+      </div>
+
+      <!-- MODE 2: EXTERNAL ALERT & RAW LOG ANALYZER -->
+      <div id="rca-mode-analyzer" class="rca-mode-panel hidden">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">External Alert &amp; Raw Log Analyzer</h2>
+              <p class="muted-text">Paste a Cloud Monitoring alert, ServiceNow/PagerDuty ticket, HANA <code>backup.log</code> / <code>backint.log</code> / <code>hanadiskrestore</code> output, or Oracle/ASE/MaxDB/Db2 error. Results open directly in the AI Investigation Workbench.</p>
+            </div>
+          </div>
+          <div class="rca-sample-strip">
+            <span class="cell-sub">Quick-fill real-world log samples:</span>
+            <button type="button" class="chip-btn rca-log-sample-btn" data-sample="hana_log_full_orphaned_ebid">/hana/log 96% + #NOTFOUND</button>
+            <button type="button" class="chip-btn rca-log-sample-btn" data-sample="gcs_403_iam_cmek_drift">GCS 403 IAM Drift</button>
+            <button type="button" class="chip-btn rca-log-sample-btn" data-sample="restore_post_recoversys_sql_race">Restore SQL rc=111 Race</button>
+            <button type="button" class="chip-btn rca-log-sample-btn" data-sample="stale_prepared_hana_snapshot">Stale Prepared Snapshot</button>
+            <button type="button" class="chip-btn rca-log-sample-btn" data-sample="option_d_staging_disk_exhausted">Option D Staging Full</button>
+          </div>
+          <details id="rca-manual-details" open>
+            <summary class="sr-only">External Alert Form</summary>
+            <form id="form-rca" class="form-grid">
+              <label class="field">
+                <span>SAP SID (auto-resolves VMs)</span>
+                <input type="text" id="rca-sid" maxlength="3" placeholder="e.g. PRD" spellcheck="false">
+              </label>
+              <label class="field field-span-2">
+                <span>Incident / Backup / Restore Type</span>
+                <select id="rca-backup-type">
+                  <option value="unknown">Auto-detect (Backup or Restore)</option>
+                  <option value="backint_full">Backup: Backint Full Data</option>
+                  <option value="backint_log">Backup: Backint Log Backup</option>
+                  <option value="hana_disk_snapshot">Backup: HANA Disk Snapshot</option>
+                  <option value="native_disk_gcs_purge">Backup: Option D Native SQL Disk &rarr; GCS &rarr; Purge</option>
+                  <option value="restore_backint">Restore Failure: Backint Recovery</option>
+                  <option value="restore_disk_snapshot">Restore Failure: HANA Disk Snapshot (hanadiskrestore)</option>
+                  <option value="restore_hsr">Restore Failure: HSR / Pacemaker Restore Stage</option>
+                </select>
+              </label>
+              <label class="field field-span-full">
+                <span>Error Log Snippet</span>
+                <textarea id="rca-error-snippet" rows="5" placeholder="Paste an external Cloud Monitoring alert, Option D log, Oracle/ASE/MaxDB/Db2/SQL Server error, or raw HANA trace snippet..."></textarea>
+              </label>
+              <div class="form-actions field-span-full">
+                <button type="submit" id="btn-run-rca" class="btn btn-primary">Analyze &amp; Open in AI Workbench</button>
+              </div>
+            </form>
+            <div id="rca-result-box" class="result-panel hidden"></div>
+          </details>
+        </article>
+      </div>
+    </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Accessible Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Confirm Action</h2>
+        <button type="button" id="btn-modal-close" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-checks" class="modal-checks"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-modal-cancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="btn-modal-confirm" class="btn btn-primary">Confirm &amp; Execute</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Logging Console Audit Trail Slide-Over Drawer -->
+  <div id="audit-backdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <aside id="audit-drawer" class="drawer audit-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="audit-drawer-title">
+    <div class="drawer-header">
+      <div>
+        <h2 id="audit-drawer-title" class="drawer-title">Cloud Logging Console Audit Trail</h2>
+        <p id="audit-drawer-meta" class="muted-text">Every console action attributed to the verified logged-in user and persisted to Cloud Logging.</p>
+      </div>
+      <button type="button" id="btn-audit-close" class="icon-btn" aria-label="Close Audit Log">&times;</button>
+    </div>
+
+    <div class="audit-filters">
+      <label class="field">
+        <span>Category</span>
+        <select id="audit-filter-category">
+          <option value="">All Categories</option>
+          <option value="RESTORE">Restore &amp; Recovery</option>
+          <option value="BACKUP_TRIGGER">Backup Triggers &amp; Retries</option>
+          <option value="BACKUP_CONFIG">Backup Configuration</option>
+          <option value="BACKUP_STATUS">Backup Status</option>
+          <option value="FAILURE_RCA">Failure RCA &amp; AI Pilot</option>
+          <option value="ALERT_MGMT">Alert Management</option>
+          <option value="AUTH">Authentication</option>
+          <option value="SESSION">Console Sessions</option>
+          <option value="FLEET">Fleet Discovery</option>
+          <option value="VM_BACKUP">VM Backup</option>
+          <option value="SECURITY">Security Posture</option>
+          <option value="AUDIT">Audit Queries</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>SAP SID</span>
+        <input type="text" id="audit-filter-sid" maxlength="3" placeholder="All" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>Time Window</span>
+        <select id="audit-filter-hours">
+          <option value="1">Last 1h</option>
+          <option value="6">Last 6h</option>
+          <option value="24" selected>Last 24h</option>
+          <option value="168">Last 7d</option>
+          <option value="720">Last 30d</option>
+        </select>
+      </label>
+      <div class="audit-filter-actions">
+        <button type="button" id="btn-audit-refresh" class="btn btn-primary btn-sm">Refresh</button>
+        <a id="link-audit-cloud-logging" class="btn btn-ghost btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Open in Cloud Logging</a>
+      </div>
+    </div>
+
+    <div id="audit-log-list" class="audit-list">
+      <p class="muted-text">Open the Audit Log to query Cloud Logging entries.</p>
+    </div>
+  </aside>
+</body>
+</html>

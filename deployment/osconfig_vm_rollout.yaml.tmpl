@@ -1,0 +1,74 @@
+# GCP VM Manager (OS Config) Policy Assignment Template
+# Automatically deploys and enforces the outbound-only SAP Backup Agent across
+# ALL HANA & Non-HANA VMs labeled `sap-backup-managed=true` — ZERO SSH required!
+#
+# Scale to 100+ SIDs (HANA, MaxDB, SAP ASE, Oracle, Db2):
+#   Just label each new VM with:
+#     sap-backup-managed=true, sap-sid=<sid>, sap-db-type=<hana|maxdb|ase|oracle|db2>
+#   OS Config automatically installs & starts sap-backup-agent.service within minutes!
+#
+# Apply per zone via:
+#   gcloud compute os-config os-policy-assignments create sap-backup-agent-rollout \
+#     --project="${PROJECT_ID}" --location="${ZONE}" --file=<rendered.yaml>
+
+osPolicies:
+  - id: sap-backup-outbound-agent
+    description: Install and run the zero-inbound-port SAP Backup collector & Pub/Sub worker (HANA + Non-HANA)
+    mode: ENFORCEMENT
+    resourceGroups:
+      - resources:
+          - id: install-sap-backup-agent
+            file:
+              path: /usr/local/bin/sap_backup_agent.py
+              permissions: "0755"
+              state: CONTENTS_MATCH
+              file:
+                gcs:
+                  bucket: __AGENT_BUCKET__
+                  object: vm_agent/sap_backup_agent.py
+                  generation: __AGENT_OBJECT_GENERATION__
+          - id: install-systemd-unit
+            file:
+              path: /etc/systemd/system/sap-backup-agent.service
+              permissions: "0644"
+              state: CONTENTS_MATCH
+              content: |
+                [Unit]
+                Description=Zero-Inbound-Port Multi-Engine SAP Backup Agent (HANA + Non-HANA)
+                After=network-online.target
+                Wants=network-online.target
+
+                [Service]
+                Type=simple
+                ExecStart=/usr/bin/python3 /usr/local/bin/sap_backup_agent.py --interval 60 --subscription __PUBSUB_SUBSCRIPTION__
+                Restart=always
+                RestartSec=15
+                StandardOutput=journal
+                StandardError=journal
+
+                [Install]
+                WantedBy=multi-user.target
+          - id: ensure-agent-running
+            exec:
+              validate:
+                interpreter: SHELL
+                script: |
+                  systemctl is-active --quiet sap-backup-agent.service \
+                    && [ "$(cat /var/run/sap-backup-agent-gen 2>/dev/null)" = "__AGENT_OBJECT_GENERATION__" ] \
+                    && exit 100 || exit 101
+              enforce:
+                interpreter: SHELL
+                script: |
+                  systemctl daemon-reload
+                  systemctl enable sap-backup-agent.service
+                  systemctl restart sap-backup-agent.service
+                  echo "__AGENT_OBJECT_GENERATION__" > /var/run/sap-backup-agent-gen
+                  exit 100
+instanceFilter:
+  inclusionLabels:
+    - labels:
+        sap-backup-managed: "true"
+rollout:
+  disruptionBudget:
+    percent: 25
+  minWaitDuration: 60s

@@ -1,0 +1,47 @@
+# Copyright 2026 Google LLC
+#
+# Automated Pull-Request Verification Pipeline (Cloud Build)
+# Enforces uv.lock hygiene, security static rules, ruff, ty, JS syntax, and pytest.
+
+steps:
+  - id: hygiene-security-gates
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        echo "=== 1. Checking uv.lock for internal corp proxy URLs ==="
+        if grep -q "airlock-proxy" uv.lock; then
+          echo "ERROR: uv.lock contains airlock-proxy URLs. Run uv lock with clean PyPI index."
+          exit 1
+        fi
+        echo "=== 2. Checking frontend static security hygiene (no innerHTML / localStorage) ==="
+        if grep -En "innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage" dashboard/static/app.js; then
+          echo "ERROR: Forbidden unsafe DOM/storage API found in dashboard/static/app.js"
+          exit 1
+        fi
+        echo "Hygiene gates passed."
+
+  - id: lint-typecheck-and-unit-tests
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        pip install --no-cache-dir uv==0.8.13
+        uv sync --frozen --group dev --extra lint
+        uv run --frozen ruff check app dashboard tests
+        uv run --frozen ty check app dashboard
+        uv run --frozen pytest tests/unit -q
+
+  - id: frontend-js-syntax
+    name: node:22-slim
+    entrypoint: node
+    args: ["--check", "dashboard/static/app.js"]
+
+options:
+  logging: CLOUD_LOGGING_ONLY

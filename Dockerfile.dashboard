@@ -1,0 +1,45 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Hardened Cloud Run container for the decoupled SAP HANA Operations Dashboard UI.
+# Security invariants:
+# - Non-root UID 10001
+# - NO openssh-client and NO gcloud CLI installed (IAP SSH physically impossible!)
+# - Enforces SAP_HANA_EXECUTION_MODE=cloud_zero_ssh and DASHBOARD_AUTH_MODE=cloud_iap
+# - Direct private-VPC TLS SQL (hdbcli) + GCP Secret Manager + Cloud Logging/Monitoring + Pub/Sub
+
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir uv==0.8.13 \
+    && useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
+
+WORKDIR /code
+
+COPY ./pyproject.toml ./README.md ./uv.lock* ./
+COPY ./app ./app
+COPY ./dashboard ./dashboard
+
+RUN uv sync --frozen --no-dev \
+    && chown -R appuser:appuser /code
+
+ENV PORT=8080 \
+    SAP_HANA_EXECUTION_MODE=cloud_zero_ssh \
+    DASHBOARD_AUTH_MODE=cloud_iap \
+    PYTHONUNBUFFERED=1
+
+USER 10001
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "exec /code/.venv/bin/uvicorn dashboard.server:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers"]

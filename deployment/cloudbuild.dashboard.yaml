@@ -1,0 +1,27 @@
+# Parameterized Cloud Build pipeline for the Hardened Zero-SSH SAP HANA Dashboard.
+# Reusable across any customer GCP project & region with zero hardcoded values.
+#
+# Usage:
+#   gcloud builds submit . \
+#     --project="${PROJECT_ID}" \
+#     --config=deployment/cloudbuild.dashboard.yaml \
+#     --substitutions="_REGION=${REGION},_AR_REPO=${SERVICE_NAME_PREFIX}-dashboard,_IMAGE_NAME=dashboard,_IMAGE_TAG=latest"
+
+substitutions:
+  _REGION: ""
+  _AR_REPO: "sap-hana-backup-agent-dashboard"
+  _IMAGE_NAME: "dashboard"
+  _IMAGE_TAG: "latest"
+
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-f"
+      - "Dockerfile.dashboard"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:${_IMAGE_TAG}"
+      - "."
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:${_IMAGE_TAG}"
