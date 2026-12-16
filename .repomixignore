@@ -1,0 +1,10 @@
+# Exclude lockfiles, large static frontend assets, and VM worker boilerplate
+# from LLM repository-context packers so evaluators focus on the core ADK agent,
+# tool contracts, context/memory layers, observability, guardrails, and IaC/CI.
+uv.lock
+dashboard/static/styles.css
+dashboard/static/index.html
+dashboard/static/app.js
+vm_agent/sap_backup_agent.py
+tests/unit/test_dashboard.py
+deployment/terraform/shared/dummy_source.b64
