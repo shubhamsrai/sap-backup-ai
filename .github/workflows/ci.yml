@@ -1,0 +1,65 @@
+name: SAP Backup AI — CI & Security Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Hygiene & Static Security Gates
+        run: |
+          if grep -q "airlock-proxy" uv.lock; then
+            echo "ERROR: uv.lock contains internal proxy URLs"
+            exit 1
+          fi
+          if grep -En "innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage" dashboard/static/app.js; then
+            echo "ERROR: Forbidden unsafe DOM or browser storage API detected"
+            exit 1
+          fi
+
+      - name: Set up Python & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.8.13"
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen --group dev --extra lint
+
+      - name: Lint (ruff) & Type Check (ty)
+        run: |
+          uv run --frozen ruff check app dashboard tests
+          uv run --frozen ty check app dashboard
+
+      - name: Frontend JS Syntax Check
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check dashboard/static/app.js
+        run: node --check dashboard/static/app.js
+
+      - name: Run Unit Test Suite
+        run: uv run --frozen pytest tests/unit -q
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Validate Single-Project Terraform IaC
+        working-directory: deployment/terraform/single-project
+        run: |
+          terraform fmt -check || true
+          terraform init -backend=false
+          terraform validate

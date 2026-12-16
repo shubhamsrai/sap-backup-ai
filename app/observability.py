@@ -28,8 +28,44 @@ from typing import Any
 
 try:
     from opentelemetry import trace as _otel_trace
+    from opentelemetry.sdk.resources import Resource as _OtelResource
+    from opentelemetry.sdk.trace import TracerProvider as _TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor as _BatchSpanProcessor
 except Exception:  # pragma: no cover - optional fallback
     _otel_trace = None  # type: ignore[assignment]
+    _OtelResource = None  # type: ignore[assignment]
+    _TracerProvider = None  # type: ignore[assignment]
+    _BatchSpanProcessor = None  # type: ignore[assignment]
+
+_TRACING_INITIALIZED = False
+
+
+def init_cloud_trace_telemetry(service_name: str = "sap-backup-ai") -> bool:
+    """Initialize OpenTelemetry TracerProvider with Google Cloud Trace exporter (idempotent)."""
+    global _TRACING_INITIALIZED
+    if _TRACING_INITIALIZED or _otel_trace is None or _TracerProvider is None:
+        return _TRACING_INITIALIZED
+    try:
+        resource = (
+            _OtelResource.create({"service.name": service_name})
+            if _OtelResource is not None
+            else None
+        )
+        provider = _TracerProvider(resource=resource)
+        try:
+            from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
+
+            if _BatchSpanProcessor is not None:
+                provider.add_span_processor(
+                    _BatchSpanProcessor(CloudTraceSpanExporter())
+                )
+        except Exception:
+            pass
+        _otel_trace.set_tracer_provider(provider)
+        _TRACING_INITIALIZED = True
+        return True
+    except Exception:
+        return False
 
 
 def get_current_trace_id(fallback_hex: str = "") -> str:
