@@ -3,8 +3,9 @@
 This guide maps every production engineering pillar directly to its implementation in the repository.
 
 ## 1. Tool & Interface Design
-- **29 Typed, RBAC-Enforced Domain Tools** (`app/tools.py`, `app/models.py`, `app/rbac.py`):
-  - Strict Pydantic v2 schemas (`SIDBackupConfig`, `RestoreRequest`, `TopologyResult`, `RCAResult`) with regex validation for GCP project IDs, 3-char SAP SIDs, GCS buckets, and disk names.
+- **29 Typed, RBAC-Enforced Domain Tools** (`app/tool_contracts.py`, `app/tool_modules/`, `app/models.py`, `app/rbac.py`):
+  - Domain-scoped tool packages under `app/tool_modules/` (`fleet_tools.py`, `backup_tools.py`, `restore_tools.py`, `governance_tools.py`, `rca_tools.py`) with machine-readable `ToolMetadata` and `ToolResponseEnvelope` Pydantic v2 contracts (`app/tool_contracts.py`) and a backward-compatible `app/tools.py` facade.
+  - Strict Pydantic v2 input/output schemas (`SIDBackupConfig`, `RestoreRequest`, `TopologyResult`, `RCAResult`) with regex validation for GCP project IDs, 3-char SAP SIDs, GCS buckets, and disk names.
   - Role-scoped tool binding via `build_scoped_copilot_agent()` (`app/agent.py`) intersecting `DOMAIN_TOOLS` with live GCP IAM permissions (`TOOL_REQUIRED_PERMISSION` in `app/rbac.py`).
   - Progressive disclosure via ADK `SkillToolset` (`app/skills/*/SKILL.md`) and automatic output compaction (`compact_tool_output_callback` in `app/guardrails.py`).
 - **Hardened Web & Agent Interfaces** (`dashboard/server.py`, `app/fast_api_app.py`):
