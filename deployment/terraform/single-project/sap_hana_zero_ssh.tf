@@ -706,11 +706,6 @@ output "psc_network_attachment_id" {
   value       = google_compute_network_attachment.agent_runtime_psc.id
 }
 
-output "app_service_account_email" {
-  description = "Pass to `agents-cli deploy --service-account` for Vertex AI Agent Runtime."
-  value       = google_service_account.app_sa.email
-}
-
 output "dashboard_service_url" {
   description = "HTTPS URL of the decoupled Cloud Run SAP HANA Operations Dashboard (populated when managed by Terraform; otherwise printed by deploy_cloud_and_publish.sh)."
   value       = try(google_cloud_run_v2_service.dashboard[0].uri, "")

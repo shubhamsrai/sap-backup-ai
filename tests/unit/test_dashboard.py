@@ -844,24 +844,28 @@ def test_auto_failed_backup_rca_endpoint_and_per_db_hana_log_parser(
         },
     )
 
+    import datetime as _dt
+
+    _recent_day = (_dt.datetime.now(_dt.UTC) - _dt.timedelta(days=1)).strftime("%Y-%m-%d")
+    _older_day = (_dt.datetime.now(_dt.UTC) - _dt.timedelta(days=2)).strftime("%Y-%m-%d")
     ha7_ssh_stdout = "\n".join(
         [
             "LOG_USAGE_PCT=28",
             "---FAILED_CATALOG_START---",
-            "SYSTEMDB|1764400000000|complete data backup|failed|2026-11-30 02:00:00|2026-11-30 02:01:00|googleapi: Error 429: Rate Limit Exceeded|",
-            "HA7|1764509999000|complete data backup|failed|2026-12-01 02:15:00|2026-12-01 02:16:00|SQL Error 447: backup could not be completed: Backint exited with exit code 1|",
+            f"SYSTEMDB|1764400000000|complete data backup|failed|{_older_day} 02:00:00|{_older_day} 02:01:00|googleapi: Error 429: Rate Limit Exceeded|",
+            f"HA7|1764509999000|complete data backup|failed|{_recent_day} 02:15:00|{_recent_day} 02:16:00|SQL Error 447: backup could not be completed: Backint exited with exit code 1|",
             "---FAILED_CATALOG_END---",
             "---LATEST_CATALOG_START---",
-            "SYSTEMDB|1764509000000|complete data backup|successful|2026-12-01 02:00:00|2026-12-01 02:02:00||",
-            "HA7|1764509999000|complete data backup|failed|2026-12-01 02:15:00|2026-12-01 02:16:00|SQL Error 447: backup could not be completed|",
+            f"SYSTEMDB|1764509000000|complete data backup|successful|{_recent_day} 02:00:00|{_recent_day} 02:02:00||",
+            f"HA7|1764509999000|complete data backup|failed|{_recent_day} 02:15:00|{_recent_day} 02:16:00|SQL Error 447: backup could not be completed|",
             "---LATEST_CATALOG_END---",
             "LOG_FILE_PATH|HA7|/usr/sap/HA7/HDB00/hana-ha7-01/trace/DB_HA7/backup.log",
             "---DB_LOG_START|HA7|backup.log---",
-            "2026-12-01 ERROR backup.log: [110507] Backint exited with exit code 1",
+            f"{_recent_day} ERROR backup.log: [110507] Backint exited with exit code 1",
             "---DB_LOG_END---",
             "LOG_FILE_PATH|HA7|/usr/sap/HA7/HDB00/hana-ha7-01/trace/DB_HA7/backint.log",
             "---DB_LOG_START|HA7|backint.log---",
-            "2026-12-01 ERROR backint.log: googleapi: Error 403: Permission 'storage.objects.create' denied",
+            f"{_recent_day} ERROR backint.log: googleapi: Error 403: Permission 'storage.objects.create' denied",
             "---DB_LOG_END---",
             "---AGENT_LOGS_START---",
             "---AGENT_LOGS_END---",
@@ -871,15 +875,15 @@ def test_auto_failed_backup_rca_endpoint_and_per_db_hana_log_parser(
         [
             "LOG_USAGE_PCT=22",
             "---FAILED_CATALOG_START---",
-            "PRD|1760000000000|complete data backup|failed|2026-10-01 02:00:00|2026-10-01 02:01:00|Old failure outside 30d|",
-            "SYSTEMDB|1764400000000|complete data backup|failed|2026-11-30 02:00:00|2026-11-30 02:01:00|googleapi: Error 429: Rate Limit Exceeded|",
+            "PRD|1760000000000|complete data backup|failed|2026-10-01 02:00:00|2026-10-01 02:01:00|Old failure outside 10d|",
+            f"SYSTEMDB|1764400000000|complete data backup|failed|{_older_day} 02:00:00|{_older_day} 02:01:00|googleapi: Error 429: Rate Limit Exceeded|",
             "---FAILED_CATALOG_END---",
             "---LATEST_CATALOG_START---",
-            "SYSTEMDB|1764509000000|complete data backup|successful|2026-12-01 02:00:00|2026-12-01 02:02:00||",
+            f"SYSTEMDB|1764509000000|complete data backup|successful|{_recent_day} 02:00:00|{_recent_day} 02:02:00||",
             "---LATEST_CATALOG_END---",
             "LOG_FILE_PATH|SYSTEMDB|/usr/sap/PRD/HDB00/prdvm1/trace/backup.log",
             "---DB_LOG_START|SYSTEMDB|backup.log---",
-            "2026-11-30 ERROR backup.log: googleapi: Error 429: TooManyRequests",
+            f"{_older_day} ERROR backup.log: googleapi: Error 429: TooManyRequests",
             "---DB_LOG_END---",
             "---AGENT_LOGS_START---",
             "---AGENT_LOGS_END---",
@@ -912,23 +916,17 @@ def test_auto_failed_backup_rca_endpoint_and_per_db_hana_log_parser(
     body = live_res.json()
     assert body["rca_scope"] == "latest_per_sid_30d"
     assert body["failure_window_days"] == 30
-    # Exactly 1 RCA entry per SID (only the most recent failed backup within 30d for HA7 and PRD)
-    assert body["failed_count"] == 2
+    # 10-day failed-only policy: only HA7 (active recent failure) remains in queue; PRD (recovered) is auto-archived
+    assert body["window_days"] == 10
+    assert body["failed_count"] == 1
     assert body["active_failure_count"] == 1
-    ha7_item, prd_item = body["failed_backups"][0], body["failed_backups"][1]
+    ha7_item = body["failed_backups"][0]
     assert ha7_item["sid"] == "HA7"
     assert ha7_item["database"] == "HA7"
     assert ha7_item["sid_other_failed_count"] == 1
     assert ha7_item["is_latest_failed"] is True
     assert ha7_item["rca"]["root_cause_category"] == "GCS_IAM_OR_KMS_FORBIDDEN"
     assert any("DB_HA7/backint.log" in p for p in ha7_item["log_files_checked"])
-
-    assert prd_item["sid"] == "PRD"
-    assert prd_item["database"] == "SYSTEMDB"
-    assert prd_item["sid_other_failed_count"] == 0
-    assert prd_item["is_latest_failed"] is False
-    assert prd_item["later_success_utc"] == "2026-12-01 02:00:00"
-    assert prd_item["rca"]["root_cause_category"] == "GCS_QUOTA_RATE_LIMIT_429"
 
 
 def test_backup_status_returns_last_full_failed_and_last_log_failed_dates(
@@ -5205,7 +5203,7 @@ def test_rca_surfaces_failed_restores_investigates_and_dispatches_zero_ssh_fix_a
             "function isRestoreRcaItem(",
             "function openFailedRestoreInRca(",
             "Troubleshoot Failure in RCA",
-            "Restore Pipeline Breakdown",
+            "Restore Stage Details",
             "run_hsr_restore_disable_primary",
             "run_restore_step_exit_maint",
         ):
@@ -5581,7 +5579,7 @@ def test_enterprise_shell_and_executive_fleet_overview_preserve_all_functionalit
         "function toggleSidebarCollapsed(",
         "function setMobileSidebarOpen(",
         "function updateSidebarCounters(",
-        'switchTab("overview")',
+        "switchTab(startTab)",
     ):
         assert fn in js_src, f"Missing Enterprise JS controller: {fn}"
 

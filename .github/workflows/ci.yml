@@ -56,10 +56,11 @@ jobs:
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
 
       - name: Validate Single-Project Terraform IaC
         working-directory: deployment/terraform/single-project
         run: |
-          terraform fmt -check || true
           terraform init -backend=false
           terraform validate
